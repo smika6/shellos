@@ -1,0 +1,17 @@
+{
+  "name": "ShellOS // Tau Ceti IV Field Terminal",
+  "short_name": "ShellOS",
+  "description": "PC second-screen Marathon companion: Loot Triage, Tactical Maps, Playbooks, Runner Builds & Live Squad Sync.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#07080A",
+  "theme_color": "#07080A",
+  "icons": [
+    {
+      "src": "./shellos-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
