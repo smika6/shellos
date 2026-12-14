@@ -3,18 +3,13 @@ import {
   AlertTriangle,
   BookOpen,
   Check,
-  Compass,
-  Crosshair,
-  Flag,
   KeyRound,
-  Layers,
   Link2,
   Maximize2,
   Pencil,
   Plus,
   Route as RouteIcon,
   Sparkles,
-  ThumbsUp,
   Trash2,
   Undo2,
   Upload,
@@ -22,16 +17,11 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import {
-  CURRENT_PATCH,
-  MAP_LABELS,
-  RUNNER_SHELLS,
-  ZONES,
-} from '../data/marathonData';
+import { CURRENT_PATCH, MAP_LABELS, RUNNER_SHELLS } from '../data/marathonData';
 import {
   MAP_PINS,
   PIN_CATEGORY_META,
-  ZONE_TOPOLOGIES,
+  REAL_MAP_ASSETS,
 } from '../data/mapData';
 import type {
   GameMode,
@@ -46,7 +36,6 @@ import type {
   UserState,
 } from '../types/marathon';
 import { decodeMapRoute, encodeMapRoute } from '../utils/routeCode';
-import { VERDICT_STYLES } from '../utils/triage';
 
 interface TacticalMapViewProps {
   items: LootItem[];
@@ -83,7 +72,6 @@ export function TacticalMapView({
   onAdjustStash,
   onAddRoute,
   onRemoveRoute,
-  onToggleVote,
   onOpenPlaybook,
 }: TacticalMapViewProps) {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -96,7 +84,7 @@ export function TacticalMapView({
   const [selectedPinId, setSelectedPinId] = useState<string | null>(focusedPinId ?? null);
   const [activeRouteId, setActiveRouteId] = useState<string | null>(focusedRouteId ?? null);
 
-  // Pan & zoom state (rAF-throttled pan, zero React state for cursor hover!)
+  // Pan & zoom state (rAF-throttled pan, zero React re-renders on hover)
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isPanning, setIsPanning] = useState(false);
@@ -123,8 +111,9 @@ export function TacticalMapView({
   const [importCode, setImportCode] = useState('');
   const [importError, setImportError] = useState<string | null>(null);
 
-  const zone = ZONES.find((z) => z.id === state.activeMap) ?? ZONES[0];
-  const topology = ZONE_TOPOLOGIES[state.activeMap];
+  const mapAsset = REAL_MAP_ASSETS[state.activeMap];
+  const mapW = mapAsset.width;
+  const mapH = mapAsset.height;
 
   const zonePins = useMemo(
     () => MAP_PINS.filter((p) => p.mapId === state.activeMap),
@@ -136,51 +125,42 @@ export function TacticalMapView({
     [routes, state.activeMap]
   );
 
-  // Sync focused route/pin when navigated from Playbooks or Search
-  useEffect(() => {
-    if (focusedRouteId) setActiveRouteId(focusedRouteId);
-  }, [focusedRouteId]);
-
-  useEffect(() => {
-    if (focusedPinId) setSelectedPinId(focusedPinId);
-  }, [focusedPinId]);
-
-  // Reset camera & default route when switching map without stomping cross-view focusedRouteId/focusedPinId
   useEffect(() => {
     setZoom(1);
     setPan({ x: 0, y: 0 });
     setIsDrawing(false);
     setDraftWaypoints([]);
 
-    const preferredRoute = focusedRouteId && zoneRoutes.some((r) => r.id === focusedRouteId)
-      ? focusedRouteId
-      : zoneRoutes.some((r) => r.id === activeRouteId)
-        ? activeRouteId
-        : zoneRoutes[0]?.id ?? null;
+    const preferredRoute =
+      focusedRouteId && zoneRoutes.some((r) => r.id === focusedRouteId)
+        ? focusedRouteId
+        : zoneRoutes.some((r) => r.id === activeRouteId)
+          ? activeRouteId
+          : zoneRoutes[0]?.id ?? null;
     setActiveRouteId(preferredRoute);
 
-    const preferredPin = focusedPinId && zonePins.some((p) => p.id === focusedPinId)
-      ? focusedPinId
-      : zonePins.some((p) => p.id === selectedPinId)
-        ? selectedPinId
-        : zonePins[0]?.id ?? null;
+    const preferredPin =
+      focusedPinId && zonePins.some((p) => p.id === focusedPinId)
+        ? focusedPinId
+        : zonePins.some((p) => p.id === selectedPinId)
+          ? selectedPinId
+          : zonePins[0]?.id ?? null;
     setSelectedPinId(preferredPin);
   }, [state.activeMap, focusedRouteId, focusedPinId]);
 
-  // Attach native non-passive wheel listener so preventDefault() never warns or scrolls page
+  // Native non-passive wheel zoom
   useEffect(() => {
     const svgEl = svgRef.current;
     if (!svgEl) return;
     const onNativeWheel = (e: WheelEvent) => {
       e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.14 : 0.88;
-      setZoom((z) => Math.max(0.85, Math.min(2.8, Number((z * factor).toFixed(2)))));
+      const factor = e.deltaY < 0 ? 1.15 : 0.87;
+      setZoom((z) => Math.max(0.9, Math.min(3.2, Number((z * factor).toFixed(2)))));
     };
     svgEl.addEventListener('wheel', onNativeWheel, { passive: false });
     return () => svgEl.removeEventListener('wheel', onNativeWheel);
   }, []);
 
-  // Cleanup any pending animation frames on unmount
   useEffect(() => {
     return () => {
       if (panRafRef.current) cancelAnimationFrame(panRafRef.current);
@@ -188,7 +168,6 @@ export function TacticalMapView({
     };
   }, []);
 
-  // Precompute whether each pin matches user or squad active needs using shared triageMap
   const pinNeedMeta = useMemo(() => {
     const map = new Map<string, { matchesNeed: boolean; reason?: 'self' | 'squad' }>();
     for (const pin of zonePins) {
@@ -224,20 +203,35 @@ export function TacticalMapView({
     });
   };
 
-  // Convert pointer event into 1000x640 SVG coordinates
   const clientToSvgCoords = (clientX: number, clientY: number) => {
     const svg = svgRef.current;
     if (!svg) return null;
     const rect = svg.getBoundingClientRect();
-    const normX = (clientX - rect.left) / rect.width;
-    const normY = (clientY - rect.top) / rect.height;
-    // Account for viewBox zoom/pan transform
-    const viewW = 1000 / zoom;
-    const viewH = 640 / zoom;
-    const viewX = 500 - viewW / 2 - pan.x;
-    const viewY = 320 - viewH / 2 - pan.y;
-    const x = Math.max(20, Math.min(980, viewX + normX * viewW));
-    const y = Math.max(20, Math.min(620, viewY + normY * viewH));
+    // Account for preserveAspectRatio="xMidYMid meet" letterboxing
+    const viewW = mapW / zoom;
+    const viewH = mapH / zoom;
+    const viewX = mapW / 2 - viewW / 2 - pan.x;
+    const viewY = mapH / 2 - viewH / 2 - pan.y;
+
+    const svgAspect = viewW / viewH;
+    const rectAspect = rect.width / rect.height;
+    let renderW = rect.width;
+    let renderH = rect.height;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    if (rectAspect > svgAspect) {
+      renderW = rect.height * svgAspect;
+      offsetX = (rect.width - renderW) / 2;
+    } else {
+      renderH = rect.width / svgAspect;
+      offsetY = (rect.height - renderH) / 2;
+    }
+
+    const normX = (clientX - rect.left - offsetX) / renderW;
+    const normY = (clientY - rect.top - offsetY) / renderH;
+    const x = Math.max(0, Math.min(mapW, viewX + normX * viewW));
+    const y = Math.max(0, Math.min(mapH, viewY + normY * viewH));
     return { x: Math.round(x), y: Math.round(y) };
   };
 
@@ -263,7 +257,6 @@ export function TacticalMapView({
   };
 
   const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    // Update coordinate telemetry via direct DOM ref inside rAF — ZERO React re-renders on hover!
     const pt = clientToSvgCoords(e.clientX, e.clientY);
     if (pt) {
       latestHoverCoordsRef.current = pt;
@@ -272,10 +265,7 @@ export function TacticalMapView({
           hoverRafRef.current = null;
           const p = latestHoverCoordsRef.current;
           if (p && coordsHudRef.current) {
-            const sec = `${['A', 'B', 'C', 'D'][Math.min(3, Math.floor(p.x / 250))]}${
-              Math.min(4, Math.floor(p.y / 160) + 1)
-            }`;
-            coordsHudRef.current.textContent = `SEC ${sec} | ${p.x}, ${p.y}`;
+            coordsHudRef.current.textContent = `${p.x}, ${p.y}`;
           }
         });
       }
@@ -291,25 +281,21 @@ export function TacticalMapView({
     }
 
     const rect = svg.getBoundingClientRect();
-    const scaleX = (1000 / zoom) / rect.width;
-    const scaleY = (640 / zoom) / rect.height;
+    const scaleX = (mapW / zoom) / rect.width;
+    const scaleY = (mapH / zoom) / rect.height;
     pendingPanRef.current = {
-      x: Math.max(-420, Math.min(420, panOrigin.current.startX + rawDx * scaleX)),
-      y: Math.max(-260, Math.min(260, panOrigin.current.startY + rawDy * scaleY)),
+      x: Math.max(-460, Math.min(460, panOrigin.current.startX + rawDx * scaleX)),
+      y: Math.max(-360, Math.min(360, panOrigin.current.startY + rawDy * scaleY)),
     };
     if (!panRafRef.current) {
       panRafRef.current = requestAnimationFrame(() => {
         panRafRef.current = null;
-        if (pendingPanRef.current) {
-          setPan(pendingPanRef.current);
-        }
+        if (pendingPanRef.current) setPan(pendingPanRef.current);
       });
     }
   };
 
-  const handlePointerUp = () => {
-    setIsPanning(false);
-  };
+  const handlePointerUp = () => setIsPanning(false);
 
   const handleSaveRoute = (e: React.FormEvent) => {
     e.preventDefault();
@@ -324,8 +310,7 @@ export function TacticalMapView({
       duration: draftDuration.trim() || '6–8 min',
       recommendedShell: draftShell,
       summary:
-        draftSummary.trim() ||
-        'Custom player-drawn route plotted on Tau Ceti IV.',
+        draftSummary.trim() || 'Custom player-drawn route plotted on Tau Ceti IV.',
       waypoints: draftWaypoints,
       patchTag: CURRENT_PATCH,
       verifiedCount: 1,
@@ -348,7 +333,7 @@ export function TacticalMapView({
       setCopiedRouteId(route.id);
       setTimeout(() => setCopiedRouteId(null), 1800);
     } catch {
-      // fallback no-op
+      // ignore
     }
   };
 
@@ -366,10 +351,10 @@ export function TacticalMapView({
     setShowImportRoute(false);
   };
 
-  const viewW = 1000 / zoom;
-  const viewH = 640 / zoom;
-  const viewX = 500 - viewW / 2 - pan.x;
-  const viewY = 320 - viewH / 2 - pan.y;
+  const viewW = mapW / zoom;
+  const viewH = mapH / zoom;
+  const viewX = mapW / 2 - viewW / 2 - pan.x;
+  const viewY = mapH / 2 - viewH / 2 - pan.y;
 
   const displayedWaypoints = isDrawing
     ? draftWaypoints
@@ -384,9 +369,9 @@ export function TacticalMapView({
 
   return (
     <div className="space-y-4">
-      {/* Map Controls Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border border-[#252A36] bg-[#0D1015] p-3.5">
-        <div className="flex flex-wrap items-center gap-2">
+      {/* Clean Top Map Switcher & Primary Actions */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1 rounded-xl border border-white/[0.07] bg-[#12151C] p-1">
           {(Object.keys(MAP_LABELS) as MapId[]).map((mId) => {
             const active = mId === state.activeMap;
             return (
@@ -394,10 +379,10 @@ export function TacticalMapView({
                 key={mId}
                 type="button"
                 onClick={() => onMapChange(mId)}
-                className={`border px-3 py-1.5 font-mono-tech text-xs font-bold uppercase tracking-wider transition cursor-pointer ${
+                className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition cursor-pointer ${
                   active
-                    ? 'border-[#C4FF00] bg-[#C4FF00] text-[#07080A]'
-                    : 'border-[#2B3140] bg-[#090B0E] text-slate-300 hover:border-slate-400 hover:text-white'
+                    ? 'bg-[#C4FF00] font-semibold text-[#0B0D11]'
+                    : 'text-zinc-400 hover:text-white'
                 }`}
               >
                 {MAP_LABELS[mId]}
@@ -410,14 +395,14 @@ export function TacticalMapView({
           <button
             type="button"
             onClick={() => setSmartNeedOnly((v) => !v)}
-            className={`flex items-center gap-1.5 border px-3 py-1.5 font-mono-tech text-[11px] font-bold tracking-wider transition cursor-pointer ${
+            className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
               smartNeedOnly
-                ? 'border-[#C4FF00] bg-[#C4FF00]/15 text-[#C4FF00]'
-                : 'border-[#2E3546] bg-[#11151D] text-slate-300 hover:border-[#C4FF00] hover:text-[#C4FF00]'
+                ? 'border-[#C4FF00]/60 bg-[#C4FF00]/15 text-[#C4FF00]'
+                : 'border-white/[0.08] bg-[#12151C] text-zinc-300 hover:border-white/20 hover:text-white'
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" />
-            {smartNeedOnly ? 'SHOWING MY & SQUAD NEEDS ONLY' : 'FILTER: MY & SQUAD NEEDS'}
+            {smartNeedOnly ? 'My & Squad Needs Only' : 'Highlight My Needs'}
           </button>
 
           <button
@@ -426,68 +411,62 @@ export function TacticalMapView({
               setIsDrawing((prev) => !prev);
               setDraftWaypoints([]);
             }}
-            className={`flex items-center gap-1.5 border px-3 py-1.5 font-mono-tech text-[11px] font-bold tracking-wider transition cursor-pointer ${
+            className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
               isDrawing
-                ? 'border-[#FF5500] bg-[#FF5500] text-[#07080A]'
-                : 'border-[#00F0FF]/50 bg-[#00F0FF]/10 text-[#00F0FF] hover:bg-[#00F0FF] hover:text-[#07080A]'
+                ? 'border-orange-400 bg-orange-500 text-[#0B0D11] font-semibold'
+                : 'border-white/[0.08] bg-[#12151C] text-zinc-300 hover:border-white/20 hover:text-white'
             }`}
           >
             <Pencil className="h-3.5 w-3.5" />
-            {isDrawing ? 'CANCEL DRAWING' : 'DRAW ROUTE'}
+            {isDrawing ? 'Cancel Draw' : 'Draw Route'}
           </button>
 
           <button
             type="button"
             onClick={() => setShowImportRoute((v) => !v)}
-            className="flex items-center gap-1.5 border border-[#2E3546] bg-[#11151D] px-2.5 py-1.5 font-mono-tech text-[11px] font-semibold text-slate-300 hover:border-white hover:text-white cursor-pointer"
+            className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#12151C] px-3 py-1.5 text-xs font-medium text-zinc-300 hover:border-white/20 hover:text-white cursor-pointer"
           >
-            <Upload className="h-3.5 w-3.5" /> IMPORT
+            <Upload className="h-3.5 w-3.5" /> Import
           </button>
         </div>
       </div>
 
-      {/* Optional Import Route Drawer */}
       {showImportRoute && (
-        <div className="flex flex-wrap items-center gap-2 border border-[#00F0FF]/40 bg-[#0A1016] p-3">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[#12151C] p-3">
           <input
             type="text"
             value={importCode}
             onChange={(e) => setImportCode(e.target.value)}
-            placeholder="Paste shared ShellOS route link or SOSR1-... code..."
-            className="flex-1 min-w-[260px] border border-[#2B3748] bg-[#07080A] px-3 py-1.5 font-mono-tech text-xs text-white placeholder-slate-500 outline-none focus:border-[#00F0FF]"
+            placeholder="Paste shared route link or SOSR1-... code"
+            className="flex-1 min-w-[240px] rounded-lg border border-white/10 bg-[#0B0D11] px-3 py-1.5 text-xs text-white placeholder-zinc-500 outline-none focus:border-[#C4FF00]"
           />
           <button
             type="button"
             onClick={handleImportRoute}
-            className="border border-[#00F0FF] bg-[#00F0FF] px-3 py-1.5 font-mono-tech text-xs font-bold text-[#07080A] cursor-pointer"
+            className="rounded-lg bg-[#C4FF00] px-3.5 py-1.5 text-xs font-semibold text-[#0B0D11] cursor-pointer"
           >
-            LOAD ROUTE
+            Load Route
           </button>
           <button
             type="button"
             onClick={() => setShowImportRoute(false)}
-            className="p-1 text-slate-400 hover:text-white cursor-pointer"
+            className="p-1 text-zinc-400 hover:text-white cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
           {importError && (
-            <span className="w-full font-mono-tech text-[11px] text-[#FF5500]">
-              {importError}
-            </span>
+            <span className="w-full text-xs text-orange-400">{importError}</span>
           )}
         </div>
       )}
 
-      {/* Main Split: Tactical Canvas + Inspector/Routes Sidebar */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        {/* Left: Interactive SVG Tactical Map */}
+      {/* Main Split: Real Interactive Map + Clean Inspector Sidebar */}
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+        {/* Real Overhead Map Canvas */}
         <div className="xl:col-span-8 space-y-3">
-          {/* Layer Filter Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border border-[#222631] bg-[#0A0C10] px-3 py-2">
+          {/* Calm Layer Filter Pills */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 flex items-center gap-1 font-mono-tech text-[10px] text-slate-500">
-                <Layers className="h-3 w-3" /> LAYERS:
-              </span>
               {ALL_CATEGORIES.map((cat) => {
                 const meta = PIN_CATEGORY_META[cat];
                 const enabled = visibleCategories.has(cat);
@@ -496,20 +475,15 @@ export function TacticalMapView({
                     key={cat}
                     type="button"
                     onClick={() => toggleCategory(cat)}
-                    className={`flex items-center gap-1.5 border px-2 py-0.5 font-mono-tech text-[10px] font-bold transition cursor-pointer ${
+                    className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
                       enabled
-                        ? 'text-white'
-                        : 'border-[#222631] bg-transparent text-slate-600'
+                        ? 'border-white/15 bg-[#161A23] text-zinc-100'
+                        : 'border-transparent bg-transparent text-zinc-500 hover:text-zinc-300'
                     }`}
-                    style={
-                      enabled
-                        ? { borderColor: meta.color, backgroundColor: meta.bg, color: meta.color }
-                        : undefined
-                    }
                   >
                     <span
-                      className="h-1.5 w-1.5 rounded-full"
-                      style={{ backgroundColor: enabled ? meta.color : '#475569' }}
+                      className="h-2 w-2 rounded-full"
+                      style={{ backgroundColor: enabled ? meta.color : '#3F4654' }}
                     />
                     {meta.short}
                   </button>
@@ -520,17 +494,17 @@ export function TacticalMapView({
             <div className="flex items-center gap-1">
               <button
                 type="button"
-                onClick={() => setZoom((z) => Math.min(2.8, Number((z + 0.25).toFixed(2))))}
+                onClick={() => setZoom((z) => Math.min(3.2, Number((z + 0.3).toFixed(2))))}
                 title="Zoom In"
-                className="border border-[#2A303E] bg-[#11151D] p-1 text-slate-300 hover:border-[#C4FF00] hover:text-[#C4FF00] cursor-pointer"
+                className="rounded-lg border border-white/[0.08] bg-[#12151C] p-1.5 text-zinc-300 hover:text-white cursor-pointer"
               >
                 <ZoomIn className="h-3.5 w-3.5" />
               </button>
               <button
                 type="button"
-                onClick={() => setZoom((z) => Math.max(0.85, Number((z - 0.25).toFixed(2))))}
+                onClick={() => setZoom((z) => Math.max(0.9, Number((z - 0.3).toFixed(2))))}
                 title="Zoom Out"
-                className="border border-[#2A303E] bg-[#11151D] p-1 text-slate-300 hover:border-[#C4FF00] hover:text-[#C4FF00] cursor-pointer"
+                className="rounded-lg border border-white/[0.08] bg-[#12151C] p-1.5 text-zinc-300 hover:text-white cursor-pointer"
               >
                 <ZoomOut className="h-3.5 w-3.5" />
               </button>
@@ -540,61 +514,51 @@ export function TacticalMapView({
                   setZoom(1);
                   setPan({ x: 0, y: 0 });
                 }}
-                title="Reset Camera"
-                className="border border-[#2A303E] bg-[#11151D] p-1 text-slate-300 hover:border-[#C4FF00] hover:text-[#C4FF00] cursor-pointer"
+                title="Reset View"
+                className="rounded-lg border border-white/[0.08] bg-[#12151C] p-1.5 text-zinc-300 hover:text-white cursor-pointer"
               >
                 <Maximize2 className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
 
-          {/* Drawing Banner */}
           {isDrawing && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border border-[#FF5500]/60 bg-[#FF5500]/10 px-3 py-2 font-mono-tech text-xs text-[#FF5500]">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-orange-500/40 bg-orange-500/10 px-4 py-2.5 text-xs text-orange-200">
               <span>
-                DRAW MODE ACTIVE: Click points on the map to plot waypoints ({draftWaypoints.length} placed).
+                Click anywhere on the map to drop waypoints ({draftWaypoints.length} placed).
               </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setDraftWaypoints((prev) => prev.slice(0, -1))}
                   disabled={draftWaypoints.length === 0}
-                  className="flex items-center gap-1 border border-[#FF5500]/50 px-2 py-0.5 text-[10px] font-bold disabled:opacity-40 cursor-pointer"
+                  className="flex items-center gap-1 rounded-md border border-orange-400/40 px-2.5 py-1 text-xs disabled:opacity-40 cursor-pointer"
                 >
-                  <Undo2 className="h-3 w-3" /> UNDO
+                  <Undo2 className="h-3 w-3" /> Undo
                 </button>
                 <button
                   type="button"
                   onClick={() => setDraftWaypoints([])}
                   disabled={draftWaypoints.length === 0}
-                  className="border border-[#FF5500]/50 px-2 py-0.5 text-[10px] font-bold disabled:opacity-40 cursor-pointer"
+                  className="rounded-md border border-orange-400/40 px-2.5 py-1 text-xs disabled:opacity-40 cursor-pointer"
                 >
-                  CLEAR
+                  Clear
                 </button>
               </div>
             </div>
           )}
 
-          {/* SVG Tactical Canvas */}
-          <div className="relative overflow-hidden border border-[#282F3F] bg-[#06080B]">
-            {/* Top-left HUD Telemetry (updated via ref — 0 React renders on mouse move) */}
-            <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-2 border border-[#232A38] bg-[#07090D]/95 px-2.5 py-1 font-mono-tech text-[10px] text-slate-300">
-              <Crosshair className="h-3 w-3 text-[#C4FF00]" />
-              <span>{zone.code}</span>
-              <span className="text-slate-600">|</span>
-              <span ref={coordsHudRef}>SEC -- | ---, ---</span>
-              <span className="text-slate-600">|</span>
-              <span className="text-[#C4FF00]">{Math.round(zoom * 100)}%</span>
-            </div>
-
+          {/* Real Marathon Overhead Map Viewport */}
+          <div className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#040507]">
             <svg
               ref={svgRef}
               viewBox={`${viewX} ${viewY} ${viewW} ${viewH}`}
+              preserveAspectRatio="xMidYMid meet"
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerLeave={handlePointerUp}
-              className={`block h-[470px] w-full select-none sm:h-[540px] ${
+              className={`block h-[500px] w-full select-none sm:h-[620px] ${
                 isDrawing
                   ? 'cursor-crosshair'
                   : isPanning
@@ -603,161 +567,45 @@ export function TacticalMapView({
               }`}
             >
               <defs>
-                <pattern
-                  id="tactical-grid"
-                  width="50"
-                  height="50"
-                  patternUnits="userSpaceOnUse"
-                >
-                  <path
-                    d="M 50 0 L 0 0 0 50"
-                    fill="none"
-                    stroke="rgba(148,163,184,0.07)"
-                    strokeWidth="1"
-                  />
-                </pattern>
                 <marker
                   id="route-arrow"
                   viewBox="0 0 10 10"
                   refX="7"
                   refY="5"
-                  markerWidth="6"
-                  markerHeight="6"
+                  markerWidth="5.5"
+                  markerHeight="5.5"
                   orient="auto-start-reverse"
                 >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill={isDrawing ? '#FF5500' : '#C4FF00'} />
+                  <path
+                    d="M 0 1 L 10 5 L 0 9 z"
+                    fill={isDrawing ? '#FB923C' : '#C4FF00'}
+                  />
                 </marker>
               </defs>
 
-              {/* Background tactical grid */}
-              <rect x="0" y="0" width="1000" height="640" fill="url(#tactical-grid)" />
+              {/* REAL IN-GAME MARATHON OVERHEAD MAP IMAGE */}
+              <image
+                href={mapAsset.imageUrl}
+                x={0}
+                y={0}
+                width={mapW}
+                height={mapH}
+                preserveAspectRatio="none"
+              />
 
-              {/* Major Sector Dividers (A-D x 1-4) */}
-              {[250, 500, 750].map((x) => (
-                <line
-                  key={`vx-${x}`}
-                  x1={x}
-                  y1={0}
-                  x2={x}
-                  y2={640}
-                  stroke="rgba(148,163,184,0.14)"
-                  strokeDasharray="4 6"
-                />
-              ))}
-              {[160, 320, 480].map((y) => (
-                <line
-                  key={`hy-${y}`}
-                  x1={0}
-                  y1={y}
-                  x2={1000}
-                  y2={y}
-                  stroke="rgba(148,163,184,0.14)"
-                  strokeDasharray="4 6"
-                />
-              ))}
-
-              {/* Sector Labels */}
-              {['A', 'B', 'C', 'D'].map((col, ci) =>
-                [1, 2, 3, 4].map((row, ri) => (
-                  <text
-                    key={`${col}${row}`}
-                    x={ci * 250 + 12}
-                    y={ri * 160 + 22}
-                    fill="rgba(148,163,184,0.22)"
-                    fontSize="11"
-                    fontFamily="JetBrains Mono, monospace"
-                    fontWeight="600"
-                  >
-                    {col}
-                    {row}
-                  </text>
-                ))
-              )}
-
-              {/* Terrain Contours */}
-              {topology.contours.map((d, idx) => (
-                <path
-                  key={`contour-${idx}`}
-                  d={d}
-                  fill="none"
-                  stroke={topology.gridThemeColor}
-                  strokeOpacity="0.14"
-                  strokeWidth="1.5"
-                />
-              ))}
-
-              {/* Tactical Corridors / Roads */}
-              {topology.corridors.map((d, idx) => (
-                <path
-                  key={`corridor-${idx}`}
-                  d={d}
-                  fill="none"
-                  stroke="rgba(148,163,184,0.20)"
-                  strokeWidth="8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              ))}
-
-              {/* Zone Architectural Blocks */}
-              {topology.zones.map((b) => {
-                const fill =
-                  b.kind === 'vault'
-                    ? 'rgba(255, 46, 147, 0.08)'
-                    : b.kind === 'hazard'
-                      ? 'rgba(255, 85, 0, 0.08)'
-                      : b.kind === 'courtyard'
-                        ? 'rgba(0, 240, 255, 0.06)'
-                        : 'rgba(148, 163, 184, 0.07)';
-                const stroke =
-                  b.kind === 'vault'
-                    ? 'rgba(255, 46, 147, 0.45)'
-                    : b.kind === 'hazard'
-                      ? 'rgba(255, 85, 0, 0.42)'
-                      : b.kind === 'courtyard'
-                        ? 'rgba(0, 240, 255, 0.32)'
-                        : 'rgba(148, 163, 184, 0.30)';
-
-                return (
-                  <g key={b.id}>
-                    <rect
-                      x={b.x}
-                      y={b.y}
-                      width={b.w}
-                      height={b.h}
-                      fill={fill}
-                      stroke={stroke}
-                      strokeWidth="1.5"
-                    />
-                    <text
-                      x={b.x + 8}
-                      y={b.y + 16}
-                      fill="rgba(226,232,240,0.72)"
-                      fontSize="10"
-                      fontFamily="JetBrains Mono, monospace"
-                      fontWeight="700"
-                      letterSpacing="0.08em"
-                    >
-                      {b.label}
-                    </text>
-                  </g>
-                );
-              })}
-
-              {/* Active or Draft Route Path */}
+              {/* Active or Draft Route Vector Path */}
               {routePathD && (
-                <g>
-                  <path
-                    d={routePathD}
-                    fill="none"
-                    stroke={isDrawing ? '#FF5500' : '#C4FF00'}
-                    strokeWidth="3.5"
-                    strokeDasharray="10 6"
-                    strokeOpacity="0.9"
-                    markerMid="url(#route-arrow)"
-                    markerEnd="url(#route-arrow)"
-                  />
-                </g>
+                <path
+                  d={routePathD}
+                  fill="none"
+                  stroke={isDrawing ? '#FB923C' : '#C4FF00'}
+                  strokeWidth="4"
+                  strokeDasharray="10 7"
+                  strokeLinecap="round"
+                  strokeOpacity="0.92"
+                  markerMid="url(#route-arrow)"
+                  markerEnd="url(#route-arrow)"
+                />
               )}
 
               {/* Route Waypoints */}
@@ -767,53 +615,30 @@ export function TacticalMapView({
                     cx={wp.x}
                     cy={wp.y}
                     r="11"
-                    fill="#07080A"
-                    stroke={isDrawing ? '#FF5500' : '#C4FF00'}
-                    strokeWidth="2"
+                    fill="#0B0D11"
+                    stroke={isDrawing ? '#FB923C' : '#C4FF00'}
+                    strokeWidth="2.5"
                   />
                   <text
                     x={wp.x}
                     y={wp.y + 3.5}
                     textAnchor="middle"
-                    fill={isDrawing ? '#FF5500' : '#C4FF00'}
-                    fontSize="9.5"
+                    fill={isDrawing ? '#FB923C' : '#C4FF00'}
+                    fontSize="10"
                     fontFamily="JetBrains Mono, monospace"
                     fontWeight="700"
                   >
                     {idx + 1}
                   </text>
-                  {wp.label && (
-                    <g transform={`translate(${wp.x + 15}, ${wp.y - 10})`}>
-                      <rect
-                        x="0"
-                        y="0"
-                        width={Math.max(46, wp.label.length * 6.5 + 12)}
-                        height="18"
-                        fill="rgba(7,8,10,0.9)"
-                        stroke={isDrawing ? 'rgba(255,85,0,0.5)' : 'rgba(196,255,0,0.45)'}
-                      />
-                      <text
-                        x="6"
-                        y="12.5"
-                        fill="#E6E9EF"
-                        fontSize="9.5"
-                        fontFamily="JetBrains Mono, monospace"
-                        fontWeight="600"
-                      >
-                        {wp.label}
-                      </text>
-                    </g>
-                  )}
                 </g>
               ))}
 
-              {/* Interactive Map Pins */}
+              {/* Interactive POI Pins */}
               {zonePins.map((pin) => {
                 if (!visibleCategories.has(pin.category)) return null;
                 const meta = PIN_CATEGORY_META[pin.category];
                 const needInfo = pinNeedMeta.get(pin.id);
                 const isSelected = pin.id === selectedPinId;
-
                 const dimmed =
                   smartNeedOnly &&
                   pin.category !== 'exfil' &&
@@ -823,7 +648,7 @@ export function TacticalMapView({
                   <g
                     key={pin.id}
                     transform={`translate(${pin.x}, ${pin.y})`}
-                    opacity={dimmed ? 0.22 : 1}
+                    opacity={dimmed ? 0.25 : 1}
                     onClick={(e) => {
                       if (isDrawing || didDragRef.current) return;
                       e.stopPropagation();
@@ -831,68 +656,61 @@ export function TacticalMapView({
                     }}
                     className="cursor-pointer"
                   >
-                    {/* Need Highlight Halo */}
                     {needInfo?.matchesNeed && (
                       <circle
-                        r="19"
+                        r="20"
                         fill="none"
-                        stroke={needInfo.reason === 'self' ? '#C4FF00' : '#00F0FF'}
-                        strokeWidth="2"
-                        strokeDasharray="4 3"
+                        stroke={needInfo.reason === 'self' ? '#C4FF00' : '#38BDF8'}
+                        strokeWidth="2.5"
+                        strokeDasharray="5 3"
                       />
                     )}
-
-                    {/* Selected Ring */}
                     {isSelected && (
                       <circle
-                        r="15"
-                        fill="rgba(255,255,255,0.12)"
+                        r="16"
+                        fill="rgba(255,255,255,0.16)"
                         stroke="#FFFFFF"
-                        strokeWidth="1.8"
+                        strokeWidth="2"
                       />
                     )}
-
-                    {/* Core Pin Marker */}
                     <circle
-                      r="9"
-                      fill="#07080A"
+                      r="10"
+                      fill="#0B0D11"
                       stroke={meta.color}
-                      strokeWidth="2.5"
+                      strokeWidth="3"
                     />
                     <circle r="3.5" fill={meta.color} />
-
-                    {/* Pin Label */}
-                    <text
-                      x="0"
-                      y="24"
-                      textAnchor="middle"
-                      fill={isSelected ? '#FFFFFF' : '#CBD5E1'}
-                      fontSize="10"
-                      fontFamily="JetBrains Mono, monospace"
-                      fontWeight={isSelected ? '700' : '600'}
-                    >
-                      {pin.name}
-                    </text>
                   </g>
                 );
               })}
             </svg>
+
+            {/* Minimal Bottom Telemetry & Credit Bar */}
+            <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px]">
+              <span className="rounded-md bg-[#0B0D11]/85 px-2.5 py-1 font-mono-tech text-zinc-300">
+                <span ref={coordsHudRef}>Scroll to zoom · Drag to pan</span> ·{' '}
+                {Math.round(zoom * 100)}%
+              </span>
+              <span className="hidden sm:inline rounded-md bg-[#0B0D11]/85 px-2.5 py-1 text-zinc-400">
+                {mapAsset.credit}
+              </span>
+            </div>
           </div>
 
-          {/* Save Route Form (visible while drawing) */}
+          {/* Save Drawn Route Form */}
           {isDrawing && (
             <form
               onSubmit={handleSaveRoute}
-              className="space-y-3 border border-[#FF5500]/50 bg-[#0F1116] p-4"
+              className="space-y-3 rounded-xl border border-orange-500/35 bg-[#12151C] p-4"
             >
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white">
-                  SAVE CUSTOM ROUTE // {MAP_LABELS[state.activeMap]}
+                <h3 className="text-sm font-semibold text-white">
+                  Save Route on {MAP_LABELS[state.activeMap]}
                 </h3>
-                <span className="font-mono-tech text-[10px] text-slate-400">
+                <span className="text-xs text-zinc-400">
                   {draftWaypoints.length < 2
-                    ? 'Click at least 2 waypoints on map'
-                    : `${draftWaypoints.length} waypoints ready`}
+                    ? 'Place at least 2 waypoints'
+                    : `${draftWaypoints.length} waypoints`}
                 </span>
               </div>
 
@@ -902,15 +720,15 @@ export function TacticalMapView({
                   required
                   value={draftName}
                   onChange={(e) => setDraftName(e.target.value)}
-                  placeholder="Route name (e.g. Safe Solo Gel Loop)"
-                  className="sm:col-span-2 border border-[#2C3344] bg-[#07080A] px-3 py-1.5 text-xs text-white placeholder-slate-500 outline-none focus:border-[#C4FF00]"
+                  placeholder="Route name (e.g. Fast Station Diode Loop)"
+                  className="sm:col-span-2 rounded-lg border border-white/10 bg-[#0B0D11] px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-[#C4FF00]"
                 />
                 <input
                   type="text"
                   value={draftDuration}
                   onChange={(e) => setDraftDuration(e.target.value)}
-                  placeholder="Est. time (e.g. 6–8 min)"
-                  className="border border-[#2C3344] bg-[#07080A] px-3 py-1.5 font-mono-tech text-xs text-white outline-none focus:border-[#C4FF00]"
+                  placeholder="Est. time"
+                  className="rounded-lg border border-white/10 bg-[#0B0D11] px-3 py-2 text-xs text-white outline-none focus:border-[#C4FF00]"
                 />
               </div>
 
@@ -918,29 +736,29 @@ export function TacticalMapView({
                 <select
                   value={draftMode}
                   onChange={(e) => setDraftMode(e.target.value as GameMode | 'both')}
-                  className="border border-[#2C3344] bg-[#07080A] px-2 py-1.5 font-mono-tech text-xs text-white outline-none"
+                  className="rounded-lg border border-white/10 bg-[#0B0D11] px-2.5 py-2 text-xs text-white outline-none"
                 >
-                  <option value="extraction">EXTRACTION</option>
-                  <option value="expedition">EXPEDITION</option>
-                  <option value="both">BOTH MODES</option>
+                  <option value="extraction">Extraction</option>
+                  <option value="expedition">Expedition</option>
+                  <option value="both">Both Modes</option>
                 </select>
                 <select
                   value={draftHeat}
                   onChange={(e) => setDraftHeat(e.target.value as 'LOW' | 'MEDIUM' | 'HOT')}
-                  className="border border-[#2C3344] bg-[#07080A] px-2 py-1.5 font-mono-tech text-xs text-white outline-none"
+                  className="rounded-lg border border-white/10 bg-[#0B0D11] px-2.5 py-2 text-xs text-white outline-none"
                 >
-                  <option value="LOW">LOW HEAT</option>
-                  <option value="MEDIUM">MEDIUM HEAT</option>
-                  <option value="HOT">HOT / PVP</option>
+                  <option value="LOW">Low Heat</option>
+                  <option value="MEDIUM">Medium Heat</option>
+                  <option value="HOT">Hot / PvP</option>
                 </select>
                 <select
                   value={draftShell}
                   onChange={(e) => setDraftShell(e.target.value as ShellId)}
-                  className="border border-[#2C3344] bg-[#07080A] px-2 py-1.5 font-mono-tech text-xs text-white outline-none"
+                  className="rounded-lg border border-white/10 bg-[#0B0D11] px-2.5 py-2 text-xs text-white outline-none"
                 >
                   {RUNNER_SHELLS.map((s) => (
                     <option key={s.id} value={s.id}>
-                      SHELL: {s.name.toUpperCase()}
+                      {s.name}
                     </option>
                   ))}
                 </select>
@@ -950,8 +768,8 @@ export function TacticalMapView({
                 rows={2}
                 value={draftSummary}
                 onChange={(e) => setDraftSummary(e.target.value)}
-                placeholder="Quick tactical notes (entry timing, smoke spots, key needed)..."
-                className="w-full border border-[#2C3344] bg-[#07080A] px-3 py-1.5 text-xs text-white placeholder-slate-500 outline-none focus:border-[#C4FF00]"
+                placeholder="Quick notes on timing, keys, or exfil cover..."
+                className="w-full rounded-lg border border-white/10 bg-[#0B0D11] px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-[#C4FF00]"
               />
 
               <div className="flex justify-end gap-2">
@@ -961,107 +779,100 @@ export function TacticalMapView({
                     setIsDrawing(false);
                     setDraftWaypoints([]);
                   }}
-                  className="border border-[#2C3344] px-3 py-1.5 font-mono-tech text-xs text-slate-400 hover:text-white cursor-pointer"
+                  className="rounded-lg px-3 py-1.5 text-xs text-zinc-400 hover:text-white cursor-pointer"
                 >
-                  CANCEL
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={draftWaypoints.length < 2 || !draftName.trim()}
-                  className="border border-[#C4FF00] bg-[#C4FF00] px-4 py-1.5 font-mono-tech text-xs font-bold text-[#07080A] disabled:opacity-40 cursor-pointer"
+                  className="rounded-lg bg-[#C4FF00] px-4 py-1.5 text-xs font-semibold text-[#0B0D11] disabled:opacity-40 cursor-pointer"
                 >
-                  SAVE & SHAREABLE ROUTE
+                  Save Route
                 </button>
               </div>
             </form>
           )}
         </div>
 
-        {/* Right Sidebar: Selected Pin Inspector + Community Routes */}
-        <div className="xl:col-span-4 space-y-4">
-          {/* Selected Pin Inspector */}
-          <section className="border border-[#252A36] bg-[#0D1015]">
-            <div className="flex items-center justify-between border-b border-[#222631] px-4 py-3">
-              <div className="flex items-center gap-2">
-                <Compass className="h-4 w-4 text-[#C4FF00]" />
-                <h2 className="font-display text-sm font-bold uppercase tracking-widest text-white">
-                  POI Inspector
-                </h2>
-              </div>
-              {selectedPin && (
-                <span
-                  className="px-1.5 py-0.5 font-mono-tech text-[10px] font-bold"
-                  style={{
-                    color: PIN_CATEGORY_META[selectedPin.category].color,
-                    backgroundColor: PIN_CATEGORY_META[selectedPin.category].bg,
-                  }}
-                >
-                  {PIN_CATEGORY_META[selectedPin.category].short}
-                </span>
-              )}
-            </div>
-
+        {/* Clean Right Sidebar: Selected POI + Routes */}
+        <div className="xl:col-span-4 space-y-5">
+          {/* Selected POI Card */}
+          <section className="rounded-xl border border-white/[0.07] bg-[#12151C] p-5">
             {!selectedPin ? (
-              <div className="p-5 font-mono-tech text-xs text-slate-500">
-                Click any pin on the map to inspect its loot spawns, key requirements, and linked playbook.
-              </div>
+              <p className="text-sm text-zinc-400">
+                Click any pin on the map to inspect its loot drops and playbook.
+              </p>
             ) : (
-              <div className="space-y-3 p-4">
-                <div>
-                  <h3 className="font-display text-lg font-bold text-white">
-                    {selectedPin.name}
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                    {selectedPin.summary}
-                  </p>
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span
+                      className="inline-block rounded-full px-2 py-0.5 text-[11px] font-medium"
+                      style={{
+                        color: PIN_CATEGORY_META[selectedPin.category].color,
+                        backgroundColor: PIN_CATEGORY_META[selectedPin.category].bg,
+                      }}
+                    >
+                      {PIN_CATEGORY_META[selectedPin.category].label}
+                    </span>
+                    <h2 className="mt-1.5 text-lg font-semibold text-white">
+                      {selectedPin.name}
+                    </h2>
+                  </div>
                 </div>
 
+                <p className="text-xs leading-relaxed text-zinc-300">
+                  {selectedPin.summary}
+                </p>
+
                 {selectedPin.warning && (
-                  <div className="flex items-start gap-2 border border-[#FF5500]/45 bg-[#FF5500]/10 p-2.5 text-xs text-[#FF8C5A]">
-                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF5500]" />
+                  <div className="flex items-start gap-2 rounded-lg bg-orange-500/10 p-3 text-xs text-orange-200">
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-orange-400" />
                     <span>{selectedPin.warning}</span>
                   </div>
                 )}
 
                 {selectedPin.requiredKeyId && (
-                  <div className="flex items-center justify-between border border-[#FF2E93]/40 bg-[#FF2E93]/10 px-3 py-2 font-mono-tech text-xs">
-                    <span className="flex items-center gap-1.5 text-[#FF2E93]">
+                  <div className="flex items-center justify-between rounded-lg bg-pink-500/10 px-3 py-2 text-xs">
+                    <span className="flex items-center gap-1.5 font-medium text-pink-300">
                       <KeyRound className="h-3.5 w-3.5" />
-                      {items.find((i) => i.id === selectedPin.requiredKeyId)?.name ??
-                        selectedPin.requiredKeyId}
+                      {items.find((i) => i.id === selectedPin.requiredKeyId)?.name}
                     </span>
-                    <span className="text-white">
-                      IN STASH: {state.stashCounts[selectedPin.requiredKeyId] ?? 0}
+                    <span className="font-mono-tech text-zinc-200">
+                      Have {state.stashCounts[selectedPin.requiredKeyId] ?? 0}
                     </span>
                   </div>
                 )}
 
                 {selectedPin.lootItemIds && selectedPin.lootItemIds.length > 0 && (
-                  <div className="space-y-1.5">
-                    <div className="font-mono-tech text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                      CONFIRMED DROPS & LIVE TRIAGE
+                  <div className="space-y-2">
+                    <div className="text-xs font-medium text-zinc-400">
+                      Notable Drops
                     </div>
                     {selectedPin.lootItemIds.map((itemId) => {
                       const item = items.find((i) => i.id === itemId);
                       const ev = triageMap.get(itemId);
                       if (!item || !ev) return null;
-                      const vStyle = VERDICT_STYLES[ev.status];
+                      const isKeep = ev.status === 'CRITICAL_KEEP';
+                      const isSquad = ev.status === 'SQUAD_NEED';
                       return (
                         <div
                           key={item.id}
-                          className="flex items-center justify-between gap-2 border border-[#1E232E] bg-[#10141B] px-2.5 py-2"
+                          className="flex items-center justify-between gap-2 rounded-lg bg-white/[0.03] px-3 py-2"
                         >
                           <div className="min-w-0">
-                            <div className="truncate text-xs font-semibold text-white">
+                            <div className="truncate text-xs font-medium text-white">
                               {item.name}
                             </div>
                             <span
-                              className="mt-0.5 inline-block px-1.5 py-0.5 font-mono-tech text-[9px] font-bold"
-                              style={{
-                                color: vStyle.text,
-                                backgroundColor: vStyle.bg,
-                                border: `1px solid ${vStyle.border}`,
-                              }}
+                              className={`text-[11px] font-medium ${
+                                isKeep
+                                  ? 'text-[#C4FF00]'
+                                  : isSquad
+                                    ? 'text-sky-300'
+                                    : 'text-zinc-400'
+                              }`}
                             >
                               {ev.label}
                             </span>
@@ -1069,7 +880,7 @@ export function TacticalMapView({
                           <button
                             type="button"
                             onClick={() => onAdjustStash(item.id, 1)}
-                            className="flex shrink-0 items-center gap-1 border border-[#C4FF00]/40 bg-[#C4FF00]/10 px-2 py-1 font-mono-tech text-[10px] font-bold text-[#C4FF00] hover:bg-[#C4FF00] hover:text-[#07080A] cursor-pointer"
+                            className="flex shrink-0 items-center gap-1 rounded-md border border-white/10 px-2 py-1 font-mono-tech text-[11px] text-zinc-200 hover:border-[#C4FF00]/60 hover:text-[#C4FF00] cursor-pointer"
                           >
                             <Plus className="h-3 w-3" /> {ev.stashQty}
                           </button>
@@ -1083,47 +894,43 @@ export function TacticalMapView({
                   <button
                     type="button"
                     onClick={() => onOpenPlaybook(selectedPin.linkedPlaybookId!)}
-                    className="flex w-full items-center justify-center gap-2 border border-[#00F0FF]/50 bg-[#00F0FF]/10 py-2 font-mono-tech text-xs font-bold text-[#00F0FF] transition hover:bg-[#00F0FF] hover:text-[#07080A] cursor-pointer"
+                    className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] py-2 text-xs font-medium text-white transition hover:border-[#C4FF00]/50 hover:text-[#C4FF00] cursor-pointer"
                   >
-                    <BookOpen className="h-3.5 w-3.5" /> OPEN STEP-BY-STEP PLAYBOOK
+                    <BookOpen className="h-3.5 w-3.5" /> Open Step-by-Step Playbook
                   </button>
                 )}
               </div>
             )}
           </section>
 
-          {/* Community Routes List */}
-          <section className="border border-[#252A36] bg-[#0D1015]">
-            <div className="flex items-center justify-between border-b border-[#222631] px-4 py-3">
+          {/* Clean Community Routes Card */}
+          <section className="rounded-xl border border-white/[0.07] bg-[#12151C]">
+            <div className="flex items-center justify-between border-b border-white/[0.06] px-5 py-3.5">
               <div className="flex items-center gap-2">
                 <RouteIcon className="h-4 w-4 text-[#C4FF00]" />
-                <h2 className="font-display text-sm font-bold uppercase tracking-widest text-white">
-                  Community Routes ({zoneRoutes.length})
+                <h2 className="text-sm font-semibold text-white">
+                  Routes ({zoneRoutes.length})
                 </h2>
               </div>
               {activeRoute && (
                 <button
                   type="button"
                   onClick={() => setActiveRouteId(null)}
-                  className="font-mono-tech text-[10px] text-slate-400 hover:text-white cursor-pointer"
+                  className="text-xs text-zinc-400 hover:text-white cursor-pointer"
                 >
-                  HIDE PATH
+                  Hide
                 </button>
               )}
             </div>
 
-            <div className="divide-y divide-[#1A1E28]">
+            <div className="divide-y divide-white/[0.05]">
               {zoneRoutes.map((route) => {
                 const isActive = route.id === activeRouteId && !isDrawing;
-                const vote = state.votes[route.id];
-                const verified = route.verifiedCount + (vote === 'verified' ? 1 : 0);
-                const outdated = route.outdatedCount + (vote === 'outdated' ? 1 : 0);
-
                 return (
                   <div
                     key={route.id}
-                    className={`p-3.5 transition ${
-                      isActive ? 'bg-[#12171D]' : 'hover:bg-[#10141A]'
+                    className={`p-4 transition ${
+                      isActive ? 'bg-white/[0.04]' : 'hover:bg-white/[0.02]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -1135,29 +942,11 @@ export function TacticalMapView({
                         }}
                         className="text-left cursor-pointer"
                       >
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span
-                            className={`px-1.5 py-0.5 font-mono-tech text-[9px] font-bold ${
-                              route.heat === 'HOT'
-                                ? 'bg-[#FF5500]/20 text-[#FF5500]'
-                                : route.heat === 'MEDIUM'
-                                  ? 'bg-[#FACC15]/20 text-[#FACC15]'
-                                  : 'bg-[#34D399]/20 text-[#34D399]'
-                            }`}
-                          >
-                            {route.heat} HEAT
-                          </span>
-                          <span className="font-mono-tech text-[10px] uppercase text-slate-400">
-                            {route.duration} • {route.recommendedShell}
-                          </span>
-                          {route.isCustom && (
-                            <span className="bg-[#00F0FF]/15 px-1.5 py-0.5 font-mono-tech text-[9px] font-bold text-[#00F0FF]">
-                              CUSTOM
-                            </span>
-                          )}
+                        <div className="text-xs text-zinc-400">
+                          {route.heat} heat · {route.duration} · {route.recommendedShell}
                         </div>
                         <h3
-                          className={`mt-1 text-sm font-bold ${
+                          className={`mt-0.5 text-sm font-medium ${
                             isActive ? 'text-[#C4FF00]' : 'text-white'
                           }`}
                         >
@@ -1170,7 +959,7 @@ export function TacticalMapView({
                           type="button"
                           onClick={() => handleCopyRouteLink(route)}
                           title="Copy shareable route link"
-                          className="border border-[#2A303E] p-1.5 text-slate-300 hover:border-[#C4FF00] hover:text-[#C4FF00] cursor-pointer"
+                          className="rounded-md p-1.5 text-zinc-400 hover:bg-white/[0.06] hover:text-white cursor-pointer"
                         >
                           {copiedRouteId === route.id ? (
                             <Check className="h-3.5 w-3.5 text-[#C4FF00]" />
@@ -1183,45 +972,16 @@ export function TacticalMapView({
                             type="button"
                             onClick={() => onRemoveRoute(route.id)}
                             title="Delete custom route"
-                            className="border border-[#2A303E] p-1.5 text-slate-500 hover:border-[#FF5500] hover:text-[#FF5500] cursor-pointer"
+                            className="rounded-md p-1.5 text-zinc-500 hover:bg-white/[0.06] hover:text-orange-400 cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         )}
                       </div>
                     </div>
-
-                    <p className="mt-1.5 text-xs text-slate-400">{route.summary}</p>
-
-                    <div className="mt-2.5 flex items-center justify-between font-mono-tech text-[10px]">
-                      <span className="text-slate-500">
-                        BY {route.author} • {route.patchTag}
-                      </span>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => onToggleVote(route.id, 'verified')}
-                          className={`flex items-center gap-1 border px-1.5 py-0.5 cursor-pointer ${
-                            vote === 'verified'
-                              ? 'border-[#C4FF00] bg-[#C4FF00]/15 text-[#C4FF00]'
-                              : 'border-[#262C3A] text-slate-500 hover:text-white'
-                          }`}
-                        >
-                          <ThumbsUp className="h-2.5 w-2.5" /> {verified}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onToggleVote(route.id, 'outdated')}
-                          className={`flex items-center gap-1 border px-1.5 py-0.5 cursor-pointer ${
-                            vote === 'outdated'
-                              ? 'border-[#FF5500] bg-[#FF5500]/15 text-[#FF5500]'
-                              : 'border-[#262C3A] text-slate-500 hover:text-white'
-                          }`}
-                        >
-                          <Flag className="h-2.5 w-2.5" /> {outdated}
-                        </button>
-                      </div>
-                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+                      {route.summary}
+                    </p>
                   </div>
                 );
               })}

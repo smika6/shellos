@@ -1,160 +1,126 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   BatteryCharging,
-  Crosshair,
+  BookOpen,
+  Box,
+  Cpu,
+  Globe,
+  Home,
+  Map as MapIcon,
   Minimize2,
+  MoreHorizontal,
   Plus,
+  RotateCcw,
   Search,
   Shield,
   Users,
-  Zap,
 } from 'lucide-react';
-import { CURRENT_PATCH, MAP_LABELS, RUNNER_SHELLS, ZONES } from '../data/marathonData';
-import type { GameMode, MapId, ShellId, UserState } from '../types/marathon';
+import type { ShellOSTab } from './CommandSearchModal';
+import type { UserState } from '../types/marathon';
 
 interface TopTelemetryBarProps {
   state: UserState;
+  activeTab: ShellOSTab;
   hudCompact: boolean;
   ecoPower: boolean;
+  onSelectTab: (tab: ShellOSTab) => void;
   onToggleHudCompact: () => void;
   onToggleEcoPower: () => void;
-  onModeChange: (mode: GameMode) => void;
-  onMapChange: (mapId: MapId) => void;
-  onShellChange: (shellId: ShellId) => void;
   onOpenSearch: () => void;
   onOpenSquad: () => void;
   onOpenSubmit: () => void;
+  onResetProgress: () => void;
 }
+
+const NAV_ITEMS: { id: ShellOSTab; label: string; icon: typeof Home }[] = [
+  { id: 'dashboard', label: 'Home', icon: Home },
+  { id: 'map', label: 'Map', icon: MapIcon },
+  { id: 'triage', label: 'Loot', icon: Box },
+  { id: 'playbooks', label: 'Playbooks', icon: BookOpen },
+  { id: 'factions', label: 'Factions', icon: Cpu },
+  { id: 'shells', label: 'Builds', icon: Shield },
+  { id: 'community', label: 'Community', icon: Globe },
+];
 
 export function TopTelemetryBar({
   state,
+  activeTab,
   hudCompact,
   ecoPower,
+  onSelectTab,
   onToggleHudCompact,
   onToggleEcoPower,
-  onModeChange,
-  onMapChange,
-  onShellChange,
   onOpenSearch,
   onOpenSquad,
   onOpenSubmit,
+  onResetProgress,
 }: TopTelemetryBarProps) {
-  const activeZone = ZONES.find((z) => z.id === state.activeMap) ?? ZONES[0];
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener('mousedown', handleOutside);
+    return () => window.removeEventListener('mousedown', handleOutside);
+  }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#222631] bg-[#07080A]">
-      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-2.5">
-        {/* Brand & Patch */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center border border-[#C4FF00]/60 bg-[#C4FF00]/15 text-[#C4FF00] font-display font-bold text-sm tracking-wider">
-              S//
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-display text-base font-bold tracking-[0.14em] text-white">
-                  SHELL<span className="text-[#C4FF00]">OS</span>
-                </span>
-                <span className="rounded-xs border border-[#C4FF00]/35 bg-[#C4FF00]/10 px-1.5 py-0.5 font-mono-tech text-[10px] font-semibold tracking-wider text-[#C4FF00]">
-                  {CURRENT_PATCH}
-                </span>
-              </div>
-              <p className="font-mono-tech text-[10px] uppercase tracking-widest text-slate-500">
-                Tau Ceti IV // Runner Field Terminal
-              </p>
-            </div>
+    <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-[#0B0D11]">
+      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 py-3">
+        {/* Clean Brand Mark */}
+        <button
+          type="button"
+          onClick={() => onSelectTab('dashboard')}
+          className="flex shrink-0 items-center gap-2.5 text-left cursor-pointer"
+        >
+          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#C4FF00] text-[#0B0D11] font-display text-xs font-bold">
+            S//
           </div>
-        </div>
+          <span className="font-display text-base font-bold tracking-wider text-white">
+            Shell<span className="text-[#C4FF00]">OS</span>
+          </span>
+        </button>
 
-        {/* Center Live Run Context Controls */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Mode Toggle */}
-          <div className="flex items-center border border-[#252A36] bg-[#0D1015] p-0.5">
-            <button
-              type="button"
-              onClick={() => onModeChange('extraction')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 font-mono-tech text-[11px] font-semibold tracking-wider transition cursor-pointer ${
-                state.mode === 'extraction'
-                  ? 'bg-[#C4FF00] text-[#07080A]'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Crosshair className="h-3.5 w-3.5" />
-              EXTRACTION
-            </button>
-            <button
-              type="button"
-              onClick={() => onModeChange('expedition')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 font-mono-tech text-[11px] font-semibold tracking-wider transition cursor-pointer ${
-                state.mode === 'expedition'
-                  ? 'bg-[#00F0FF] text-[#07080A]'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Zap className="h-3.5 w-3.5" />
-              EXPEDITION
-            </button>
-          </div>
+        {/* Clean Single-Row Primary Navigation */}
+        <nav className="hidden lg:flex items-center gap-1">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelectTab(item.id)}
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition cursor-pointer ${
+                  active
+                    ? 'bg-white/[0.09] text-white'
+                    : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'
+                }`}
+              >
+                <Icon
+                  className={`h-4 w-4 ${active ? 'text-[#C4FF00]' : 'text-zinc-500'}`}
+                />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
 
-          {/* Map Selector */}
-          <div className="flex items-center gap-1.5 border border-[#252A36] bg-[#0D1015] px-2.5 py-1">
-            <span className="font-mono-tech text-[10px] uppercase tracking-wider text-slate-500">
-              ZONE
-            </span>
-            <select
-              aria-label="Active Zone"
-              value={state.activeMap}
-              onChange={(e) => onMapChange(e.target.value as MapId)}
-              className="bg-transparent font-mono-tech text-xs font-semibold text-white outline-none cursor-pointer"
-            >
-              {(Object.keys(MAP_LABELS) as MapId[]).map((mapId) => (
-                <option key={mapId} value={mapId} className="bg-[#0E1014] text-white">
-                  {MAP_LABELS[mapId]}
-                </option>
-              ))}
-            </select>
-            <span
-              className={`ml-1 px-1 py-0.5 font-mono-tech text-[9px] font-bold ${
-                activeZone.threat === 'EXTREME'
-                  ? 'bg-[#FF2E93]/20 text-[#FF2E93]'
-                  : activeZone.threat === 'HIGH'
-                    ? 'bg-[#FF5500]/20 text-[#FF5500]'
-                    : 'bg-[#C4FF00]/15 text-[#C4FF00]'
-              }`}
-            >
-              {activeZone.threat}
-            </span>
-          </div>
-
-          {/* Active Shell Selector */}
-          <div className="flex items-center gap-1.5 border border-[#252A36] bg-[#0D1015] px-2.5 py-1">
-            <Shield className="h-3.5 w-3.5 text-slate-400" />
-            <select
-              aria-label="Active Runner Shell"
-              value={state.activeShell}
-              onChange={(e) => onShellChange(e.target.value as ShellId)}
-              className="bg-transparent font-mono-tech text-xs font-semibold text-white outline-none cursor-pointer"
-            >
-              {RUNNER_SHELLS.map((shell) => (
-                <option key={shell.id} value={shell.id} className="bg-[#0E1014] text-white">
-                  {shell.name.toUpperCase()}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Right Actions: Quick Search, Squad Sync, Submit Intel */}
+        {/* Right Utility Controls: Search, Squad, More Menu */}
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onOpenSearch}
-            className="group flex items-center gap-2 border border-[#343A4A] bg-[#12151C] px-3 py-1.5 text-xs text-slate-300 transition hover:border-[#C4FF00] hover:text-white cursor-pointer"
+            className="flex items-center gap-2.5 rounded-lg border border-white/[0.08] bg-[#12151C] px-3 py-1.5 text-xs text-zinc-400 transition hover:border-white/20 hover:text-zinc-200 cursor-pointer"
           >
-            <Search className="h-3.5 w-3.5 text-[#C4FF00]" />
-            <span className="hidden sm:inline font-mono-tech text-[11px] tracking-wider">
-              QUICK LOOKUP
-            </span>
-            <kbd className="border border-[#343A4A] bg-[#07080A] px-1.5 py-0.5 font-mono-tech text-[10px] text-slate-400 group-hover:text-[#C4FF00]">
+            <Search className="h-3.5 w-3.5 text-zinc-400" />
+            <span className="hidden sm:inline">Search…</span>
+            <kbd className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono-tech text-[10px] text-zinc-400">
               /
             </kbd>
           </button>
@@ -162,61 +128,135 @@ export function TopTelemetryBar({
           <button
             type="button"
             onClick={onOpenSquad}
-            className={`flex items-center gap-1.5 border px-2.5 py-1.5 font-mono-tech text-[11px] font-semibold tracking-wider transition cursor-pointer ${
+            className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
               state.activeRoomCode
-                ? 'border-[#C4FF00]/60 bg-[#C4FF00]/15 text-[#C4FF00] hover:bg-[#C4FF00]/25'
-                : 'border-[#00F0FF]/40 bg-[#00F0FF]/10 text-[#00F0FF] hover:bg-[#00F0FF]/20'
+                ? 'border-[#C4FF00]/40 bg-[#C4FF00]/10 text-[#C4FF00]'
+                : 'border-white/[0.08] bg-[#12151C] text-zinc-300 hover:border-white/20 hover:text-white'
             }`}
           >
             {state.activeRoomCode ? (
-              <span className="h-2 w-2 rounded-full bg-[#C4FF00]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#C4FF00]" />
             ) : (
-              <Users className="h-3.5 w-3.5" />
+              <Users className="h-3.5 w-3.5 text-zinc-400" />
             )}
             <span>
               {state.activeRoomCode
-                ? `ROOM ${state.activeRoomCode} (${state.squadMates.length})`
-                : `SQUAD (${state.squadMates.length})`}
+                ? `Room ${state.activeRoomCode}`
+                : `Squad (${state.squadMates.length})`}
             </span>
           </button>
 
-          <button
-            type="button"
-            onClick={onToggleEcoPower}
-            title="Toggle Low-Power Gaming Mode (F8) — Disables gradients, shadows & animations"
-            className={`hidden md:flex items-center gap-1 border px-2 py-1.5 font-mono-tech text-[10px] font-bold tracking-wider transition cursor-pointer ${
-              ecoPower
-                ? 'border-[#34D399] bg-[#34D399]/20 text-[#34D399]'
-                : 'border-[#2E3444] bg-[#10131A] text-slate-400 hover:border-slate-400 hover:text-white'
-            }`}
-          >
-            <BatteryCharging className="h-3 w-3" />
-            ECO
-          </button>
+          {/* Compact Overflow Menu for Add Intel, Eco Mode, HUD, Reset */}
+          <div ref={menuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label="More options"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] bg-[#12151C] text-zinc-400 transition hover:border-white/20 hover:text-white cursor-pointer"
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
 
-          <button
-            type="button"
-            onClick={onToggleHudCompact}
-            title="Toggle Compact Second-Screen HUD Mode (F9)"
-            className={`hidden sm:flex items-center gap-1 border px-2 py-1.5 font-mono-tech text-[10px] font-bold tracking-wider transition cursor-pointer ${
-              hudCompact
-                ? 'border-[#C4FF00] bg-[#C4FF00] text-[#07080A]'
-                : 'border-[#2E3444] bg-[#10131A] text-slate-400 hover:border-slate-400 hover:text-white'
-            }`}
-          >
-            <Minimize2 className="h-3 w-3" />
-            HUD
-          </button>
+            {menuOpen && (
+              <div className="absolute right-0 mt-2 w-56 rounded-xl border border-white/10 bg-[#141821] p-1.5 shadow-xl">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenSubmit();
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-zinc-200 hover:bg-white/[0.06] cursor-pointer"
+                >
+                  <Plus className="h-3.5 w-3.5 text-[#C4FF00]" />
+                  Add Loot or Zone Tip
+                </button>
 
-          <button
-            type="button"
-            onClick={onOpenSubmit}
-            className="flex items-center gap-1 border border-[#C4FF00]/50 bg-[#C4FF00]/15 px-2.5 py-1.5 font-mono-tech text-[11px] font-semibold tracking-wider text-[#C4FF00] transition hover:bg-[#C4FF00] hover:text-[#07080A] cursor-pointer"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">INTEL</span>
-          </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onToggleEcoPower();
+                  }}
+                  className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium text-zinc-200 hover:bg-white/[0.06] cursor-pointer"
+                >
+                  <span className="flex items-center gap-2">
+                    <BatteryCharging className="h-3.5 w-3.5 text-emerald-400" />
+                    Eco Low-Power (F8)
+                  </span>
+                  <span
+                    className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                      ecoPower
+                        ? 'bg-emerald-500/20 text-emerald-300'
+                        : 'text-zinc-500'
+                    }`}
+                  >
+                    {ecoPower ? 'ON' : 'OFF'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    onToggleHudCompact();
+                  }}
+                  className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium text-zinc-200 hover:bg-white/[0.06] cursor-pointer"
+                >
+                  <span className="flex items-center gap-2">
+                    <Minimize2 className="h-3.5 w-3.5 text-zinc-400" />
+                    Compact HUD (F9)
+                  </span>
+                  <span
+                    className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                      hudCompact
+                        ? 'bg-[#C4FF00]/20 text-[#C4FF00]'
+                        : 'text-zinc-500'
+                    }`}
+                  >
+                    {hudCompact ? 'ON' : 'OFF'}
+                  </span>
+                </button>
+
+                <div className="my-1 border-t border-white/[0.07]" />
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    if (
+                      window.confirm(
+                        'Reset local ShellOS progress, stash counts, and custom intel?'
+                      )
+                    ) {
+                      onResetProgress();
+                    }
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-zinc-400 hover:bg-white/[0.06] hover:text-orange-400 cursor-pointer"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Reset Local Data
+                </button>
+              </div>
+            )}
+          </div>
         </div>
+      </div>
+
+      {/* Responsive Mobile / Narrow-Window Nav Strip */}
+      <div className="flex items-center gap-1 overflow-x-auto border-t border-white/[0.05] px-4 py-1.5 lg:hidden">
+        {NAV_ITEMS.map((item) => {
+          const active = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onSelectTab(item.id)}
+              className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer ${
+                active ? 'bg-white/10 text-white' : 'text-zinc-400'
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
       </div>
     </header>
   );

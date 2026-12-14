@@ -8,42 +8,31 @@
 
 :root {
   color-scheme: dark;
-  --bg-void: #07080a;
-  --bg-panel: #0e1014;
-  --bg-elevated: #14171d;
-  --border-subtle: #222631;
-  --border-strong: #343a4a;
+  --bg-canvas: #0b0d11;
+  --bg-surface: #12151c;
+  --bg-elevated: #171b24;
   --marathon-lime: #c4ff00;
-  --marathon-cyan: #00f0ff;
-  --marathon-orange: #ff5500;
-  --marathon-magenta: #ff2e93;
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--bg-void);
-  background-image:
-    radial-gradient(circle at 12% 0%, rgba(196, 255, 0, 0.05), transparent 36%),
-    radial-gradient(circle at 88% 8%, rgba(0, 240, 255, 0.045), transparent 32%),
-    linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  background-color: var(--bg-canvas);
+  color: #e4e7ee;
 }
 
-/* Custom sleek scrollbars for second-monitor terminal feel */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #090b0e;
+  background: #0b0d11;
 }
 ::-webkit-scrollbar-thumb {
-  background: #252b38;
-  border-radius: 2px;
+  background: #262b36;
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #c4ff00;
+  background: #4b5568;
 }
 
 .font-display {
@@ -54,25 +43,16 @@ body {
   font-family: var(--font-mono);
 }
 
-.terminal-cut {
-  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
-}
-
-/* Compact HUD mode for tight second-monitor / overlay viewing */
+/* Compact HUD density for tighter second-monitor viewing */
 .hud-compact {
-  font-size: 92%;
+  font-size: 93%;
 }
 .hud-compact main {
-  padding-top: 0.75rem;
-  padding-bottom: 0.75rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
 }
 
-/* ECO Low-Power Gaming Mode: eliminates decorative gradients, shadows & animations for near-0 idle GPU draw */
-.eco-power,
-body.eco-power {
-  background-image: none !important;
-  background-color: #07080a !important;
-}
+/* ECO Low-Power Gaming Mode: removes shadows & transitions for minimal idle GPU draw */
 .eco-power *,
 .eco-power *::before,
 .eco-power *::after {
@@ -89,4 +69,3 @@ body.eco-power {
     animation-duration: 0.01ms !important;
   }
 }
-

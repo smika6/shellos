@@ -52,7 +52,7 @@ export function decodeMapRoute(codeOrUrl: string): MapRoute | null {
 
     const waypoints: RouteWaypoint[] = parsed.w.map(([x, y, label]) => ({
       x: Math.max(0, Math.min(1000, Number(x) || 0)),
-      y: Math.max(0, Math.min(640, Number(y) || 0)),
+      y: Math.max(0, Math.min(800, Number(y) || 0)),
       label: label || undefined,
     }));
 

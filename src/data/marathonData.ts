@@ -132,7 +132,7 @@ export const ZONES: ZoneInfo[] = [
     threat: 'LOW-MED',
     summary:
       'Overgrown spore-saturated colony ring. Best early salvage loop for Unstable Lead, Biomass, and Bioprinter Diodes.',
-    highValuePOIs: ['Bioprinter Array', 'Station Relay', 'Colony Greenhouse', 'North Gate Checkpoint'],
+    highValuePOIs: ['North Relay', 'Station', 'Hauler', 'Overflow', 'South Relay'],
     exfilNotes:
       'Crew Exfil beacons rotate along outer ridges; Guarded Exfil triggers UESC drop pods + lobby-wide audio cue.',
     tips: [
@@ -175,7 +175,7 @@ export const ZONES: ZoneInfo[] = [
     threat: 'HIGH',
     summary:
       'Fog-choked marshland with dense UESC patrols, Bio-Research vaults, and Tick Queen Expedition encounters.',
-    highValuePOIs: ['Bio-Research Wing', 'Submerged Conduit', 'Tick Nest Basin', 'Marsh Comm Tower'],
+    highValuePOIs: ['Bio-Research', 'Greenhouse', 'Anomaly', 'Complex', 'Maintenance'],
     exfilNotes:
       'Low visibility favors Recon Echo Pulse and Assassin smoke screens at extract. Watch elevated catwalks above Marsh Exfil.',
     tips: [
@@ -208,7 +208,7 @@ export const ZONES: ZoneInfo[] = [
     threat: 'HIGH',
     summary:
       'Militarized UESC stronghold packed with tight choke points, Arms Lockers, security alarms, and high-tier weapon salvage.',
-    highValuePOIs: ['UESC Arms Depot', 'Security Command', 'Tarmac Hangar', 'Reactor Sub-Level'],
+    highValuePOIs: ['Airfield', 'Flight Control', 'Pinwheel Base', 'Command Wing', 'Dormitories'],
     exfilNotes:
       'Security alarms lock bulkhead shutters if tripped without a Hack Grenade. Clear turrets before calling Guarded Exfil.',
     tips: [
@@ -241,7 +241,7 @@ export const ZONES: ZoneInfo[] = [
     threat: 'EXTREME',
     summary:
       'Frozen high-risk vault complex. Claustrophobic corridors, lethal close-quarters ambushes, and late-game Prestige/Contraband salvage.',
-    highValuePOIs: ['Deep Vault Sector', 'Cryo Core Chamber', 'Data Stack Annex', 'Specimen Bay'],
+    highValuePOIs: ['Panopticon', 'Control', 'Biostock', 'Steerage', 'Preservation'],
     exfilNotes:
       'Tightest extract zones in Marathon. Bishop melee pressure and Destroyer Riot Barricades dominate holding final elevator doors.',
     tips: [

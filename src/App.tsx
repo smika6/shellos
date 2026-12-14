@@ -1,15 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import {
-  BookOpen,
-  Box,
-  Cpu,
-  Globe,
-  LayoutDashboard,
-  Map as MapIcon,
-  RotateCcw,
-  Shield,
-  X,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 import { LOOT_ITEMS, UPGRADE_NODES } from './data/marathonData';
 import { SEED_ROUTES } from './data/mapData';
 import { SEED_PLAYBOOKS } from './data/playbooksData';
@@ -26,7 +16,6 @@ import { RunDashboardView } from './components/RunDashboardView';
 import { SquadSyncModal } from './components/SquadSyncModal';
 import { SubmitIntelModal } from './components/SubmitIntelModal';
 
-// Code-split secondary views to minimize initial JS parse & memory footprint while gaming
 const TacticalMapView = lazy(() =>
   import('./components/TacticalMapView').then((m) => ({
     default: m.TacticalMapView,
@@ -117,13 +106,11 @@ export default function App() {
   const [submitOpen, setSubmitOpen] = useState(false);
   const [submitDefaultTab, setSubmitDefaultTab] = useState<'tip' | 'item'>('tip');
 
-  // Cross-view focus targets
   const [focusedRouteId, setFocusedRouteId] = useState<string | null>(null);
   const [focusedPinId, setFocusedPinId] = useState<string | null>(null);
   const [focusedPlaybookId, setFocusedPlaybookId] = useState<string | null>(null);
   const [focusedBuildId, setFocusedBuildId] = useState<string | null>(null);
 
-  // Apply ECO low-power class to document.body and persist preference
   useEffect(() => {
     document.body.classList.toggle('eco-power', ecoPower);
     try {
@@ -138,7 +125,6 @@ export default function App() {
     [state.customItems]
   );
 
-  // Single centralized triage map shared across Dashboard, Map, Loot Triage & Search
   const triageMap = useMemo(
     () => buildTriageMap(allItems, UPGRADE_NODES, state),
     [
@@ -181,7 +167,6 @@ export default function App() {
     }
   }, [importedBuildResult, clearImportedBuildResult]);
 
-  // Keyboard shortcuts for fast PC second-screen control
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -227,9 +212,9 @@ export default function App() {
       } else if (e.key === '2') {
         setActiveTab('map');
       } else if (e.key === '3') {
-        setActiveTab('playbooks');
-      } else if (e.key === '4') {
         setActiveTab('triage');
+      } else if (e.key === '4') {
+        setActiveTab('playbooks');
       } else if (e.key === '5') {
         setActiveTab('factions');
       } else if (e.key === '6') {
@@ -260,21 +245,6 @@ export default function App() {
     setActiveTab('shells');
   };
 
-  const navItems: {
-    id: ShellOSTab;
-    keyHint: string;
-    label: string;
-    icon: typeof LayoutDashboard;
-  }[] = [
-    { id: 'dashboard', keyHint: '1', label: 'RUN DASHBOARD', icon: LayoutDashboard },
-    { id: 'map', keyHint: '2', label: 'TACTICAL MAP', icon: MapIcon },
-    { id: 'playbooks', keyHint: '3', label: 'PLAYBOOKS', icon: BookOpen },
-    { id: 'triage', keyHint: '4', label: 'LOOT TRIAGE', icon: Box },
-    { id: 'factions', keyHint: '5', label: 'FACTIONS', icon: Cpu },
-    { id: 'shells', keyHint: '6', label: 'BUILDS & SHELLS', icon: Shield },
-    { id: 'community', keyHint: '7', label: 'COMMUNITY', icon: Globe },
-  ];
-
   return (
     <div
       className={`min-h-screen flex flex-col ${hudCompact ? 'hud-compact' : ''} ${
@@ -283,25 +253,24 @@ export default function App() {
     >
       <TopTelemetryBar
         state={state}
+        activeTab={activeTab}
         hudCompact={hudCompact}
         ecoPower={ecoPower}
+        onSelectTab={setActiveTab}
         onToggleHudCompact={() => setHudCompact((prev) => !prev)}
         onToggleEcoPower={() => setEcoPower((prev) => !prev)}
-        onModeChange={setMode}
-        onMapChange={setActiveMap}
-        onShellChange={setActiveShell}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenSquad={() => setSquadOpen(true)}
         onOpenSubmit={() => {
           setSubmitDefaultTab('tip');
           setSubmitOpen(true);
         }}
+        onResetProgress={resetProgress}
       />
 
-      {/* Imported Squad Brief / Route / Build Notification */}
       {importedBanner && (
-        <div className="border-b border-[#00F0FF]/40 bg-[#00F0FF]/10 px-4 py-2">
-          <div className="mx-auto flex max-w-[1600px] items-center justify-between font-mono-tech text-xs text-[#00F0FF]">
+        <div className="border-b border-sky-400/20 bg-sky-500/10 px-5 py-2">
+          <div className="mx-auto flex max-w-[1440px] items-center justify-between text-xs text-sky-200">
             <span>{importedBanner}</span>
             <button
               type="button"
@@ -314,66 +283,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Sub-Nav Bar */}
-      <nav className="border-b border-[#1D222D] bg-[#090B0E]">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 px-4">
-          <div className="flex flex-wrap items-center">
-            {navItems.map((nav) => {
-              const Icon = nav.icon;
-              const active = activeTab === nav.id;
-              return (
-                <button
-                  key={nav.id}
-                  type="button"
-                  onClick={() => setActiveTab(nav.id)}
-                  className={`flex items-center gap-2 border-b-2 px-3 py-3 font-mono-tech text-xs font-bold tracking-wider transition cursor-pointer ${
-                    active
-                      ? 'border-[#C4FF00] bg-[#10141B] text-[#C4FF00]'
-                      : 'border-transparent text-slate-400 hover:bg-[#0E1117] hover:text-white'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{nav.label}</span>
-                  <kbd className="hidden sm:inline border border-[#2A303E] bg-[#07080A] px-1 text-[9px] text-slate-500">
-                    {nav.keyHint}
-                  </kbd>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="hidden 2xl:flex items-center gap-3 font-mono-tech text-[10px] text-slate-500">
-            <span>
-              CALLSIGN: <strong className="text-slate-300">{state.callsign}</strong>
-            </span>
-            <span>•</span>
-            <span>
-              <kbd className="text-slate-300">/</kbd> SEARCH ·{' '}
-              <kbd className="text-slate-300">1–7</kbd> TABS ·{' '}
-              <kbd className="text-slate-300">F8</kbd> ECO ·{' '}
-              <kbd className="text-slate-300">F9</kbd> HUD
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                if (
-                  window.confirm(
-                    'Reset local ShellOS progress, stash counts, and custom intel?'
-                  )
-                ) {
-                  resetProgress();
-                }
-              }}
-              className="flex items-center gap-1 border border-[#252A36] px-2 py-0.5 text-slate-500 hover:border-slate-500 hover:text-slate-200 cursor-pointer"
-            >
-              <RotateCcw className="h-3 w-3" /> RESET
-            </button>
-          </div>
-        </div>
-      </nav>
-
-      {/* Active Workspace View */}
-      <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-5">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-5 py-6">
         {activeTab === 'dashboard' && (
           <RunDashboardView
             items={allItems}
@@ -381,22 +291,20 @@ export default function App() {
             upgrades={UPGRADE_NODES}
             activeBuild={activeBuild}
             state={state}
+            onModeChange={setMode}
+            onMapChange={setActiveMap}
+            onShellChange={setActiveShell}
             onAdjustStash={adjustStash}
             onToggleCompleteUpgrade={toggleCompletedUpgrade}
-            onToggleVote={toggleVote}
             onNavigateTab={setActiveTab}
-            onOpenSubmitTip={() => {
-              setSubmitDefaultTab('tip');
-              setSubmitOpen(true);
-            }}
             onOpenSquad={() => setSquadOpen(true)}
           />
         )}
 
         <Suspense
           fallback={
-            <div className="border border-[#222631] bg-[#0D1015] p-8 text-center font-mono-tech text-xs text-slate-400">
-              LOADING TERMINAL MODULE...
+            <div className="rounded-xl border border-white/[0.07] bg-[#12151C] p-10 text-center text-sm text-zinc-400">
+              Loading…
             </div>
           }
         >
@@ -492,7 +400,6 @@ export default function App() {
         </Suspense>
       </main>
 
-      {/* Modals (mounted only when open to eliminate idle hook/DOM overhead) */}
       {searchOpen && (
         <CommandSearchModal
           open={searchOpen}
