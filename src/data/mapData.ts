@@ -100,15 +100,15 @@ export const MAP_PINS: MapPin[] = [
   {
     id: 'pin-perim-reservoir',
     mapId: 'perimeter',
-    name: 'Reservoir — Water Pressure Puzzle',
+    name: 'Reservoir (Water Puzzle)',
     category: 'key-room',
-    x: 428,
-    y: 448,
+    x: 278,
+    y: 472,
     summary:
-      '1.3.0 Perimeter Reborn pillar puzzle. Burn fungus on L1 with fire/Thermal Igniter, solve L1 → R2 → R4/R2 → L3 to open the FLOOD secret door (chance at “The Final Inferno” unique Flamethrower).',
+      '1.3.0 Perimeter Reborn underground POI located southwest of Hauler (enter via back wall near Hauler or green tunnel from north of Hauler). Burn fungus on L1, solve L1 → R2 → R4/R2 → L3 to open the FLOOD door for a chance at “The Final Inferno” unique Flamethrower.',
     lootItemIds: ['final-inferno', 'uesc-encrypted-folio', 'unstable-diode'],
     linkedPlaybookId: 'pb-perim-reservoir',
-    warning: 'Requires Thermal Igniter, Heat Grenade, or Flamethrower; security bots spawn.',
+    warning: 'Requires Thermal Igniter, Heat Grenade, or Flamethrower; wrong spam resets puzzle & spawns security bots.',
   },
   {
     id: 'pin-perim-station',

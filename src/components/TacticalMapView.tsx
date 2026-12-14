@@ -81,6 +81,7 @@ export function TacticalMapView({
     () => new Set(ALL_CATEGORIES)
   );
   const [smartNeedOnly, setSmartNeedOnly] = useState(false);
+  const [showLabels, setShowLabels] = useState(true);
   const [selectedPinId, setSelectedPinId] = useState<string | null>(focusedPinId ?? null);
   const [activeRouteId, setActiveRouteId] = useState<string | null>(focusedRouteId ?? null);
 
@@ -494,6 +495,17 @@ export function TacticalMapView({
             <div className="flex items-center gap-1">
               <button
                 type="button"
+                onClick={() => setShowLabels((v) => !v)}
+                className={`mr-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                  showLabels
+                    ? 'border-white/20 bg-[#161A23] text-white'
+                    : 'border-white/[0.08] bg-[#12151C] text-zinc-400 hover:text-white'
+                }`}
+              >
+                Labels
+              </button>
+              <button
+                type="button"
                 onClick={() => setZoom((z) => Math.min(3.2, Number((z + 0.3).toFixed(2))))}
                 title="Zoom In"
                 className="rounded-lg border border-white/[0.08] bg-[#12151C] p-1.5 text-zinc-300 hover:text-white cursor-pointer"
@@ -680,6 +692,34 @@ export function TacticalMapView({
                       strokeWidth="3"
                     />
                     <circle r="3.5" fill={meta.color} />
+
+                    {/* Clean readable pill label directly on the map */}
+                    {(showLabels || isSelected) && (
+                      <g transform="translate(0, 22)">
+                        <rect
+                          x={-(Math.max(54, pin.name.length * 6.4 + 14) / 2)}
+                          y="-10"
+                          width={Math.max(54, pin.name.length * 6.4 + 14)}
+                          height="19"
+                          rx="5"
+                          fill="rgba(11, 13, 17, 0.90)"
+                          stroke={isSelected ? '#FFFFFF' : meta.color}
+                          strokeOpacity={isSelected ? 0.95 : 0.55}
+                          strokeWidth="1.2"
+                        />
+                        <text
+                          x="0"
+                          y="3"
+                          textAnchor="middle"
+                          fill={isSelected ? '#FFFFFF' : '#E4E7EE'}
+                          fontSize="10.5"
+                          fontFamily="Inter, system-ui, sans-serif"
+                          fontWeight={isSelected ? '700' : '600'}
+                        >
+                          {pin.name}
+                        </text>
+                      </g>
+                    )}
                   </g>
                 );
               })}
