@@ -83,6 +83,15 @@ export const WEAPONS: GearOption[] = [
     stats: { firepower: 13, utility: 14 },
   },
   {
+    id: 'w-final-inferno',
+    name: 'The Final Inferno (Unique)',
+    slot: 'weapon',
+    rarity: 'superior',
+    factionHint: 'nucaloric',
+    summary: '1.3.0 Symbiosis Unique purple Flamethrower earned from the Perimeter Reborn Reservoir FLOOD puzzle room.',
+    stats: { firepower: 15, utility: 12, survival: 6 },
+  },
+  {
     id: 'w-v17',
     name: 'V17 Flamethrower',
     slot: 'weapon',

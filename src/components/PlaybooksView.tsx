@@ -159,40 +159,37 @@ export function PlaybooksView({
   };
 
   return (
-    <div className="space-y-4">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border border-[#252A36] bg-[#0D1015] p-4">
+    <div className="space-y-5">
+      {/* Clean Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-[#12151C] p-5">
         <div>
-          <span className="font-mono-tech text-[10px] font-bold tracking-widest text-[#00F0FF]">
-            NO-FLUFF FIELD WALKTHROUGHS // {CURRENT_PATCH}
-          </span>
-          <h1 className="font-display text-2xl font-bold tracking-wide text-white">
-            PLAYBOOKS, SECRETS & BOSS GUIDES
+          <h1 className="text-xl font-semibold text-white">
+            Playbooks, Puzzles & Boss Guides
           </h1>
-          <p className="mt-0.5 text-xs text-slate-400">
-            Scannable mid-run checklists for contracts, locked rooms, puzzles, and boss encounters—linked straight to the Tactical Map.
+          <p className="mt-0.5 text-sm text-zinc-400">
+            Verified step-by-step checklists with direct YouTube clips and map pins—readable in seconds mid-run.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => setShowCreate(true)}
-          className="flex items-center gap-1.5 border border-[#C4FF00] bg-[#C4FF00]/15 px-3.5 py-2 font-mono-tech text-xs font-bold text-[#C4FF00] transition hover:bg-[#C4FF00] hover:text-[#07080A] cursor-pointer"
+          className="flex items-center gap-1.5 rounded-lg bg-[#C4FF00] px-3.5 py-2 text-xs font-semibold text-[#0B0D11] transition hover:brightness-105 cursor-pointer"
         >
-          <Plus className="h-4 w-4" /> NEW WALKTHROUGH
+          <Plus className="h-4 w-4" /> New Playbook
         </button>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-wrap items-center gap-2 border border-[#222631] bg-[#0B0D11] p-3">
-        <div className="flex flex-1 min-w-[220px] items-center gap-2 border border-[#2A303E] bg-[#07080A] px-3 py-1.5">
-          <Search className="h-4 w-4 text-slate-500" />
+      {/* Calm Filter Bar */}
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/[0.07] bg-[#12151C] p-3">
+        <div className="flex flex-1 min-w-[220px] items-center gap-2 rounded-lg border border-white/[0.08] bg-[#0B0D11] px-3 py-2">
+          <Search className="h-4 w-4 text-zinc-500" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search playbooks, bosses, key rooms, klaxons..."
-            className="w-full bg-transparent font-mono-tech text-xs text-white placeholder-slate-500 outline-none"
+            placeholder="Search puzzles, bosses, Reservoir, Tick Queen, Cryo vaults…"
+            className="w-full bg-transparent text-xs text-white placeholder-zinc-500 outline-none"
           />
         </div>
 
@@ -200,12 +197,12 @@ export function PlaybooksView({
           aria-label="Filter playbooks by zone"
           value={mapFilter}
           onChange={(e) => setMapFilter(e.target.value as MapId | 'ALL')}
-          className="border border-[#2A303E] bg-[#07080A] px-3 py-1.5 font-mono-tech text-xs text-slate-200 outline-none cursor-pointer"
+          className="rounded-lg border border-white/[0.08] bg-[#0B0D11] px-3 py-2 text-xs text-zinc-200 outline-none cursor-pointer"
         >
-          <option value="ALL">ALL ZONES</option>
+          <option value="ALL">All Zones</option>
           {(Object.keys(MAP_LABELS) as MapId[]).map((m) => (
             <option key={m} value={m}>
-              {MAP_LABELS[m].toUpperCase()}
+              {MAP_LABELS[m]}
             </option>
           ))}
         </select>
@@ -216,9 +213,9 @@ export function PlaybooksView({
           onChange={(e) =>
             setCatFilter(e.target.value as PlaybookGuide['category'] | 'ALL')
           }
-          className="border border-[#2A303E] bg-[#07080A] px-3 py-1.5 font-mono-tech text-xs text-slate-200 outline-none cursor-pointer"
+          className="rounded-lg border border-white/[0.08] bg-[#0B0D11] px-3 py-2 text-xs text-zinc-200 outline-none cursor-pointer"
         >
-          <option value="ALL">ALL TYPES</option>
+          <option value="ALL">All Types</option>
           {(Object.keys(CATEGORY_LABELS) as PlaybookGuide['category'][]).map((k) => (
             <option key={k} value={k}>
               {CATEGORY_LABELS[k]}
@@ -228,11 +225,11 @@ export function PlaybooksView({
       </div>
 
       {/* Split Layout: Guide Cards + Active Step-by-Step Checklist */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* Left List */}
         <div className="xl:col-span-5 space-y-2.5">
           {filtered.length === 0 ? (
-            <div className="border border-[#222631] bg-[#0D1015] p-6 text-center font-mono-tech text-xs text-slate-500">
+            <div className="rounded-xl border border-white/[0.07] bg-[#12151C] p-6 text-center text-sm text-zinc-400">
               No playbooks match your filters.
             </div>
           ) : (
@@ -246,61 +243,37 @@ export function PlaybooksView({
                   key={pb.id}
                   type="button"
                   onClick={() => setSelectedId(pb.id)}
-                  className={`block w-full border p-4 text-left transition cursor-pointer ${
+                  className={`block w-full rounded-xl border p-4 text-left transition cursor-pointer ${
                     isSelected
-                      ? 'border-[#C4FF00] bg-[#11161C]'
-                      : 'border-[#222631] bg-[#0D1015] hover:border-[#343A4A]'
+                      ? 'border-[#C4FF00]/60 bg-[#171C24]'
+                      : 'border-white/[0.07] bg-[#12151C] hover:border-white/15'
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="border border-[#2F3646] bg-[#151923] px-1.5 py-0.5 font-mono-tech text-[9px] font-bold text-[#00F0FF]">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+                      <span className="font-medium text-sky-300">
                         {CATEGORY_LABELS[pb.category]}
                       </span>
-                      <span className="font-mono-tech text-[10px] uppercase text-slate-400">
-                        {MAP_LABELS[pb.mapId]}
-                      </span>
-                      {pb.isCustom && (
-                        <span className="bg-[#C4FF00]/15 px-1.5 py-0.5 font-mono-tech text-[9px] font-bold text-[#C4FF00]">
-                          CUSTOM
-                        </span>
-                      )}
+                      <span>·</span>
+                      <span>{MAP_LABELS[pb.mapId]}</span>
                     </div>
-                    <span
-                      className={`px-1.5 py-0.5 font-mono-tech text-[9px] font-bold ${
-                        pb.difficulty === 'EXTREME'
-                          ? 'bg-[#FF2E93]/20 text-[#FF2E93]'
-                          : pb.difficulty === 'HIGH'
-                            ? 'bg-[#FF5500]/20 text-[#FF5500]'
-                            : pb.difficulty === 'MED'
-                              ? 'bg-[#FACC15]/20 text-[#FACC15]'
-                              : 'bg-[#34D399]/20 text-[#34D399]'
-                      }`}
-                    >
-                      {pb.difficulty}
+                    <span className="font-mono-tech text-[11px] text-zinc-400">
+                      {doneCount}/{pb.steps.length}
                     </span>
                   </div>
 
-                  <h3 className="mt-1.5 font-display text-base font-bold text-white">
+                  <h3 className="mt-1.5 text-sm font-semibold text-white">
                     {pb.title}
                   </h3>
-                  <p className="mt-1 line-clamp-2 text-xs text-slate-400">
+                  <p className="mt-1 line-clamp-2 text-xs text-zinc-400">
                     {pb.summary}
                   </p>
 
-                  <div className="mt-3 flex items-center justify-between font-mono-tech text-[10px] text-slate-500">
+                  <div className="mt-2.5 flex items-center justify-between text-[11px] text-zinc-500">
                     <span className="flex items-center gap-1">
-                      <Clock className="h-3 w-3" /> {pb.estTime} • {pb.mode.toUpperCase()}
+                      <Clock className="h-3 w-3" /> {pb.estTime} · {pb.difficulty}
                     </span>
-                    <span
-                      className={
-                        doneCount === pb.steps.length
-                          ? 'font-bold text-[#C4FF00]'
-                          : 'text-slate-400'
-                      }
-                    >
-                      {doneCount}/{pb.steps.length} STEPS
-                    </span>
+                    <span>{pb.patchTag}</span>
                   </div>
                 </button>
               );
@@ -311,7 +284,7 @@ export function PlaybooksView({
         {/* Right Detail Panel */}
         <div className="xl:col-span-7">
           {!activePlaybook ? (
-            <div className="border border-[#222631] bg-[#0D1015] p-8 text-center font-mono-tech text-xs text-slate-500">
+            <div className="rounded-xl border border-white/[0.07] bg-[#12151C] p-8 text-center text-sm text-zinc-400">
               Select a playbook to view its step-by-step run checklist.
             </div>
           ) : (
@@ -326,77 +299,75 @@ export function PlaybooksView({
                 activePlaybook.outdatedCount + (vote === 'outdated' ? 1 : 0);
 
               return (
-                <article className="border border-[#282F3F] bg-[#0D1015]">
+                <article className="rounded-xl border border-white/[0.07] bg-[#12151C]">
                   {/* Guide Header */}
-                  <div className="border-b border-[#222631] p-5">
+                  <div className="border-b border-white/[0.06] p-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="border border-[#00F0FF]/40 bg-[#00F0FF]/10 px-2 py-0.5 font-mono-tech text-[10px] font-bold text-[#00F0FF]">
-                            {MAP_LABELS[activePlaybook.mapId].toUpperCase()} //{' '}
-                            {CATEGORY_LABELS[activePlaybook.category]}
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+                          <span className="font-medium text-sky-300">
+                            {MAP_LABELS[activePlaybook.mapId]}
                           </span>
-                          <span className="font-mono-tech text-[10px] text-slate-400">
-                            {activePlaybook.patchTag} • BY {activePlaybook.author}
-                          </span>
+                          <span>·</span>
+                          <span>{activePlaybook.patchTag}</span>
+                          <span>·</span>
+                          <span>{activePlaybook.author}</span>
                         </div>
-                        <h2 className="mt-1.5 font-display text-2xl font-bold text-white">
+                        <h2 className="mt-1 text-xl font-semibold text-white">
                           {activePlaybook.title}
                         </h2>
                       </div>
 
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onShowOnMap(
-                              activePlaybook.mapId,
-                              activePlaybook.linkedRouteId,
-                              activePlaybook.linkedPinId
-                            )
-                          }
-                          className="flex items-center gap-1.5 border border-[#C4FF00] bg-[#C4FF00]/15 px-3 py-1.5 font-mono-tech text-xs font-bold text-[#C4FF00] transition hover:bg-[#C4FF00] hover:text-[#07080A] cursor-pointer"
-                        >
-                          <MapIcon className="h-3.5 w-3.5" /> SHOW ON MAP
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onShowOnMap(
+                            activePlaybook.mapId,
+                            activePlaybook.linkedRouteId,
+                            activePlaybook.linkedPinId
+                          )
+                        }
+                        className="flex items-center gap-1.5 rounded-lg bg-[#C4FF00] px-3.5 py-2 text-xs font-semibold text-[#0B0D11] transition hover:brightness-105 cursor-pointer"
+                      >
+                        <MapIcon className="h-3.5 w-3.5" /> Show on Map
+                      </button>
                     </div>
 
-                    <p className="mt-2 text-sm text-slate-300">
+                    <p className="mt-2 text-sm leading-relaxed text-zinc-300">
                       {activePlaybook.summary}
                     </p>
 
                     {/* Prep & Shells */}
                     <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div className="border border-[#1E232E] bg-[#090B0E] p-3">
-                        <div className="font-mono-tech text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                          RECOMMENDED GEAR / KEYS
+                      <div className="rounded-lg bg-white/[0.03] p-3.5">
+                        <div className="text-xs font-medium text-zinc-400">
+                          What to Bring
                         </div>
-                        <ul className="mt-1.5 space-y-1 text-xs text-slate-200">
+                        <ul className="mt-1.5 space-y-1 text-xs text-zinc-200">
                           {activePlaybook.requiredGear.length === 0 ? (
-                            <li className="text-slate-500">No special gear required</li>
+                            <li className="text-zinc-500">No special gear required</li>
                           ) : (
                             activePlaybook.requiredGear.map((g) => (
-                              <li key={g} className="flex items-center gap-1.5">
-                                <span className="h-1.5 w-1.5 bg-[#C4FF00]" />
-                                {g}
+                              <li key={g} className="flex items-start gap-2">
+                                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C4FF00]" />
+                                <span>{g}</span>
                               </li>
                             ))
                           )}
                         </ul>
                       </div>
 
-                      <div className="border border-[#1E232E] bg-[#090B0E] p-3">
-                        <div className="font-mono-tech text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                          TOP RUNNER SHELLS
+                      <div className="rounded-lg bg-white/[0.03] p-3.5">
+                        <div className="text-xs font-medium text-zinc-400">
+                          Recommended Shells
                         </div>
                         <div className="mt-2 flex flex-wrap gap-1.5">
                           {activePlaybook.recommendedShells.map((sh) => (
                             <span
                               key={sh}
-                              className="flex items-center gap-1 border border-[#2C3344] bg-[#131720] px-2 py-1 font-mono-tech text-[11px] font-bold uppercase text-white"
+                              className="flex items-center gap-1 rounded-md bg-white/[0.06] px-2.5 py-1 text-xs font-medium capitalize text-white"
                             >
-                              <Shield className="h-3 w-3 text-[#00F0FF]" />
+                              <Shield className="h-3 w-3 text-[#C4FF00]" />
                               {sh}
                             </span>
                           ))}
@@ -408,17 +379,17 @@ export function PlaybooksView({
                   {/* Interactive Steps Checklist */}
                   <div className="p-5">
                     <div className="mb-3 flex items-center justify-between">
-                      <span className="flex items-center gap-2 font-mono-tech text-xs font-bold uppercase tracking-wider text-white">
+                      <span className="flex items-center gap-2 text-xs font-semibold text-white">
                         <BookOpen className="h-4 w-4 text-[#C4FF00]" />
-                        EXECUTION CHECKLIST ({checkedSet.size}/{activePlaybook.steps.length})
+                        Step-by-Step ({checkedSet.size}/{activePlaybook.steps.length})
                       </span>
                       {checkedSet.size > 0 && (
                         <button
                           type="button"
                           onClick={() => onResetSteps(activePlaybook.id)}
-                          className="flex items-center gap-1 font-mono-tech text-[10px] text-slate-400 hover:text-white cursor-pointer"
+                          className="flex items-center gap-1 text-xs text-zinc-400 hover:text-white cursor-pointer"
                         >
-                          <RotateCcw className="h-3 w-3" /> RESET STEPS
+                          <RotateCcw className="h-3 w-3" /> Reset
                         </button>
                       )}
                     </div>
@@ -429,10 +400,10 @@ export function PlaybooksView({
                         return (
                           <div
                             key={step.id}
-                            className={`border p-3.5 transition ${
+                            className={`rounded-xl border p-4 transition ${
                               isDone
-                                ? 'border-[#C4FF00]/35 bg-[#0A100C] opacity-75'
-                                : 'border-[#222631] bg-[#10141B]'
+                                ? 'border-[#C4FF00]/25 bg-[#C4FF00]/[0.04] opacity-70'
+                                : 'border-white/[0.06] bg-[#0E1117]'
                             }`}
                           >
                             <div className="flex items-start gap-3">
@@ -445,21 +416,21 @@ export function PlaybooksView({
                                 {isDone ? (
                                   <CheckCircle2 className="h-5 w-5 text-[#C4FF00]" />
                                 ) : (
-                                  <Circle className="h-5 w-5 text-slate-500 hover:text-[#C4FF00]" />
+                                  <Circle className="h-5 w-5 text-zinc-500 hover:text-[#C4FF00]" />
                                 )}
                               </button>
 
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                   <h3
-                                    className={`text-sm font-bold ${
+                                    className={`text-sm font-semibold ${
                                       isDone
-                                        ? 'text-slate-400 line-through'
+                                        ? 'text-zinc-400 line-through'
                                         : 'text-white'
                                     }`}
                                   >
                                     <span className="mr-2 font-mono-tech text-xs text-[#C4FF00]">
-                                      0{idx + 1}
+                                      {idx + 1}.
                                     </span>
                                     {step.title}
                                   </h3>
@@ -469,21 +440,21 @@ export function PlaybooksView({
                                       href={step.timestampUrl}
                                       target="_blank"
                                       rel="noreferrer"
-                                      className="flex items-center gap-1 border border-[#00F0FF]/40 bg-[#00F0FF]/10 px-2 py-0.5 font-mono-tech text-[10px] font-bold text-[#00F0FF] hover:bg-[#00F0FF] hover:text-[#07080A]"
+                                      className="flex items-center gap-1 rounded-md bg-sky-500/15 px-2.5 py-1 text-xs font-medium text-sky-300 transition hover:bg-sky-500/25"
                                     >
                                       <ExternalLink className="h-3 w-3" />
-                                      {step.timestampLabel || 'WATCH CLIP'}
+                                      {step.timestampLabel || 'Watch Clip'}
                                     </a>
                                   )}
                                 </div>
 
-                                <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                                <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
                                   {step.detail}
                                 </p>
 
                                 {step.warning && (
-                                  <div className="mt-2 flex items-start gap-1.5 border border-[#FF5500]/40 bg-[#FF5500]/10 px-2.5 py-1.5 text-[11px] text-[#FF8C5A]">
-                                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF5500]" />
+                                  <div className="mt-2.5 flex items-start gap-2 rounded-lg bg-orange-500/10 px-3 py-2 text-xs text-orange-200">
+                                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-orange-400" />
                                     <span>{step.warning}</span>
                                   </div>
                                 )}
@@ -495,32 +466,32 @@ export function PlaybooksView({
                     </div>
 
                     {/* Footer Patch Freshness Voting */}
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#1D222D] pt-3.5">
-                      <span className="font-mono-tech text-[10px] text-slate-500">
-                        VERIFY AFTER PATCHES TO KEEP COMMUNITY INTEL CLEAN
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-4">
+                      <span className="text-xs text-zinc-500">
+                        Still accurate in {activePlaybook.patchTag}?
                       </span>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => onToggleVote(activePlaybook.id, 'verified')}
-                          className={`flex items-center gap-1 border px-2.5 py-1 font-mono-tech text-[10px] font-bold cursor-pointer ${
+                          className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium cursor-pointer ${
                             vote === 'verified'
-                              ? 'border-[#C4FF00] bg-[#C4FF00]/15 text-[#C4FF00]'
-                              : 'border-[#2A303E] text-slate-400 hover:text-white'
+                              ? 'border-[#C4FF00]/50 bg-[#C4FF00]/15 text-[#C4FF00]'
+                              : 'border-white/[0.08] text-zinc-300 hover:text-white'
                           }`}
                         >
-                          <ThumbsUp className="h-3 w-3" /> STILL WORKS ({verified})
+                          <ThumbsUp className="h-3.5 w-3.5" /> Works ({verified})
                         </button>
                         <button
                           type="button"
                           onClick={() => onToggleVote(activePlaybook.id, 'outdated')}
-                          className={`flex items-center gap-1 border px-2.5 py-1 font-mono-tech text-[10px] font-bold cursor-pointer ${
+                          className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium cursor-pointer ${
                             vote === 'outdated'
-                              ? 'border-[#FF5500] bg-[#FF5500]/15 text-[#FF5500]'
-                              : 'border-[#2A303E] text-slate-400 hover:text-white'
+                              ? 'border-orange-400/50 bg-orange-500/15 text-orange-300'
+                              : 'border-white/[0.08] text-zinc-300 hover:text-white'
                           }`}
                         >
-                          <Flag className="h-3 w-3" /> OUTDATED ({outdated})
+                          <Flag className="h-3.5 w-3.5" /> Outdated ({outdated})
                         </button>
                       </div>
                     </div>

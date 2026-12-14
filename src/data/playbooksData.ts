@@ -2,280 +2,297 @@ import type { PlaybookGuide } from '../types/marathon';
 
 export const SEED_PLAYBOOKS: PlaybookGuide[] = [
   {
-    id: 'pb-perim-diode-loop',
+    id: 'pb-perim-reservoir',
     mapId: 'perimeter',
-    title: 'Perimeter Diode & Biomass 6-Minute Farm',
-    category: 'route-guide',
-    mode: 'extraction',
-    difficulty: 'LOW',
-    estTime: '6 min',
-    summary:
-      'Fastest low-risk salvage loop for unlocking CyberAcme Informant.exe, Scavenger.exe, and early NuCaloric tiers without fighting geared trios at Relay.',
-    requiredGear: ['Any budget kit or Rook shell', '1–2 Patch Kits'],
-    recommendedShells: ['rook', 'thief', 'vandal'],
-    linkedRouteId: 'rt-perim-diode',
-    linkedPinId: 'pin-perim-station',
-    patchTag: '1.3 SYMBIOSIS',
-    author: 'SHELLOS-INTEL',
-    verifiedCount: 58,
-    outdatedCount: 0,
-    steps: [
-      {
-        id: 's1',
-        title: 'Sprint Bioprinter Array upper racks immediately',
-        detail:
-          'Check the 4 server-style printer shelves on the second catwalk first—Unstable Diodes spawn loose beside the trays as well as inside containers.',
-      },
-      {
-        id: 's2',
-        title: 'Skip Station Relay if klaxon is active',
-        detail:
-          'If you hear the Relay Vault alarm, let squads fight over it. Hug the western wall straight down into Colony Greenhouse.',
-        warning: 'Do not cut diagonally through Relay courtyard without smoke.',
-      },
-      {
-        id: 's3',
-        title: 'Sweep Greenhouse Bio-Pods & office desks',
-        detail:
-          'Grab Unstable Biomass from spore pods and Colony Data Cards from the glass office desks to fund upgrade credits.',
-      },
-      {
-        id: 's4',
-        title: 'Take East Ridge Crew Exfil',
-        detail:
-          'Approach from behind the north boulder line so you have full cover while the extract beam charges.',
-      },
-    ],
-  },
-  {
-    id: 'pb-perim-relay-klaxon',
-    mapId: 'perimeter',
-    title: 'Station Relay Vault — Surviving the Klaxon',
+    title: 'Reservoir Water Pressure Puzzle (“The Final Inferno”)',
     category: 'secret',
-    mode: 'extraction',
+    mode: 'both',
     difficulty: 'MED',
-    estTime: '5 min',
+    estTime: '4 min',
     summary:
-      'How to crack Station Relay for Predictive Frameworks and Bio-Research Keys without getting wiped by third-party crews drawn by the dinner bell.',
-    requiredGear: ['Smoke / Active Camo or Riot Barricade', 'Backpack with 4+ free slots'],
-    recommendedShells: ['assassin', 'destroyer', 'recon'],
-    linkedPinId: 'pin-perim-north-relay',
-    patchTag: '1.3 SYMBIOSIS',
-    author: 'KESTREL',
-    verifiedCount: 44,
-    outdatedCount: 1,
-    steps: [
-      {
-        id: 's1',
-        title: 'Clear upper walkway UESC before pulling lever',
-        detail:
-          'Eliminate the two UESC scouts overlooking the glass ceiling first so they don’t tag your shields mid-breach.',
-      },
-      {
-        id: 's2',
-        title: 'Pre-stage escape route before breaching',
-        detail:
-          'Have Recon Echo Pulse north toward North Gate Checkpoint. Pull the vault handle only when the ridge is clear.',
-        warning: 'Klaxon broadcasts for 15 seconds to every squad in central Perimeter.',
-      },
-      {
-        id: 's3',
-        title: 'Prioritize ONI Terminal & key rack first',
-        detail:
-          'Grab Predictive Framework, UESC Encrypted Folio, and check the hanging clipboard next to the terminal for a Bio-Research Wing Keycard.',
-      },
-      {
-        id: 's4',
-        title: 'Drop smoke on south stairs and disengage',
-        detail:
-          'Do not linger to loot white crates—third-party squads typically arrive 25–35 seconds after the klaxon starts.',
-      },
+      'Universal 4-step solution for the Perimeter Reborn Reservoir pillar puzzle that opens the FLOOD secret loot room (drop chance for “The Final Inferno” unique purple Flamethrower).',
+    requiredGear: [
+      'Thermal Igniter, Heat Grenade, or Flamethrower (to burn fungus on L1)',
+      'Clear nearby ads & be ready for spawning security bots',
     ],
-  },
-  {
-    id: 'pb-dm-bioresearch-key',
-    mapId: 'dire-marsh',
-    title: 'Bio-Research Wing Locked Room Speed Clear',
-    category: 'key-room',
-    mode: 'extraction',
-    difficulty: 'HIGH',
-    estTime: '7 min',
-    summary:
-      'Turn a single Bio-Research Wing Keycard into 3–5 Unstable Gel + Neural Insulation for NuCaloric Safeguard and CyberAcme Heat Sink.exe.',
-    requiredGear: ['Bio-Research Wing Keycard', 'Mid-tier Shield Plate', 'Smoke or Hack Grenade'],
-    recommendedShells: ['assassin', 'thief', 'recon'],
-    linkedRouteId: 'rt-dm-biokey',
-    linkedPinId: 'pin-dm-bioresearch',
-    patchTag: '1.3 SYMBIOSIS',
-    author: 'KESTREL',
-    verifiedCount: 61,
+    recommendedShells: ['bishop', 'vandal', 'thief'],
+    linkedPinId: 'pin-perim-reservoir',
+    patchTag: '1.3.0 SYMBIOSIS',
+    author: 'VERIFIED // SKARROW9 + COMMUNITY',
+    verifiedCount: 94,
     outdatedCount: 0,
     steps: [
       {
         id: 's1',
-        title: 'Enter through the flooded west drain',
+        title: 'Burn the fungus off Pillar L1 to activate the puzzle',
         detail:
-          'Avoid the main fog courtyard where UESC snipers patrol. The west drain pops out 10 meters from the keycard reader.',
+          'Clear enemies in Reservoir, then find the first pillar on the left near the console (L1) covered in alien fungus. Burn it with a Thermal Igniter, Heat Grenade, or Flamethrower (if you don’t have one, check the 2nd-floor fire equipment cabinet nearby or the green tunnels).',
+        timestampUrl: 'https://www.youtube.com/watch?v=lNkdHRr5rxc',
+        timestampLabel: 'Skarrow9 Reservoir Guide (YouTube)',
       },
       {
         id: 's2',
-        title: 'Swipe card and close the door behind you',
+        title: 'Identify the 4 active terminals (ignore decorative pipes)',
         detail:
-          'The interior cold-storage room has no rear windows—closing the airlock gives you an audible cue if another Runner tries to breach.',
+          'Focus only on the light rings on top of 4 pillars: L1 (1st left), L3 (3rd left), R2 (2nd right), and R4 (4th right). Environmental pipes and water arrows are purely aesthetic.',
       },
       {
         id: 's3',
-        title: 'Loot cold shelves bottom-to-top',
+        title: 'Set L1 to Green, then match L3 and R4 using R2',
         detail:
-          'Unstable Gel spawns in blue stasis cylinders; Neural Insulation sits on the metal prep cart next to the microscope.',
+          'Press L1 repeatedly until L1 turns Green. Next, press R2 repeatedly until L3 and R4 are the exact same color (any matching color works).',
       },
       {
         id: 's4',
-        title: 'Rotate north through fog to Comm Tower Exfil',
+        title: 'Alternate R4 → R2 until R2 is Green, then finish with L3',
         detail:
-          'Skip Tick Nest Basin completely when carrying Gel—extract immediately and bank it.',
+          'Press R4, then R2, alternating in that exact order until R2 turns Green. Finally, press L3 until both L3 and R4 turn Green — water drains and the red FLOOD door opens!',
+        warning: 'Security bots spawn during/after activation; watch your back before looting.',
       },
     ],
   },
   {
     id: 'pb-perim-tick-queen',
     mapId: 'perimeter',
-    title: 'Tick Queen (1.3.0 Perimeter Reborn Burrows — Run 3)',
+    title: 'Tick Queen Boss (Burrows — Expedition Run 3)',
     category: 'boss',
     mode: 'expedition',
     difficulty: 'EXTREME',
     estTime: '12 min',
     summary:
-      'Complete 1.3.0 Symbiosis Challenge Run guide for the Tick Queen deep inside the Perimeter Reborn Burrows & Reservoir.',
+      'Verified 1.3.0 Symbiosis Challenge Run walkthrough for defeating the Tick Queen deep in the Perimeter Reborn Burrows (unlocks on Run 3, 6, 9 at Runner Level 12+).',
     requiredGear: [
-      'Flamethrower / thermal igniter (for alien goo barriers)',
+      'Flamethrower / incendiary (burns alien goo hiding Green Access Keys)',
       'Enhanced Patch Kits (stack to 6 in 1.3.0)',
-      'Triage Med-Drone or Bishop Zenith Blade',
+      'Flash Boosts from Runs 1–2 (Light-Arms Recovery / Shrapnel Rounds / Kinetic Erosion)',
     ],
     recommendedShells: ['bishop', 'triage', 'destroyer', 'recon'],
     linkedRouteId: 'rt-perim-tickqueen',
     linkedPinId: 'pin-perim-burrows',
     patchTag: '1.3.0 SYMBIOSIS',
-    author: 'SYMBIOSIS-CREW',
-    verifiedCount: 84,
+    author: 'VERIFIED // SYMBIOSIS COMMUNITY',
+    verifiedCount: 88,
     outdatedCount: 0,
     steps: [
       {
         id: 's1',
-        title: 'Stack Flash Boosts in Runs 1 & 2 before Challenge Run',
+        title: 'Enter Burrows via North or South Relay & shoot 4 red buttons',
         detail:
-          'Prioritize Light-Arms Recovery, Reconstructive Rounds, Kinetic Erosion, or Shrapnel Rounds up to Purple rarity across your first two Expedition extracts.',
+          'Follow the Run 3 waymarker into the Burrows tunnels (South entry needs fire/incendiary to clear obstacles). Midway in, shoot all 4 fixed red buttons outside the security door to unseal it.',
       },
       {
         id: 's2',
-        title: 'Hit regional buttons & melt alien goo for green access keys',
+        title: 'Burn fungal goo at the boss gate for 3 Green Access Keys',
         detail:
-          'Descend into the Perimeter Reborn Burrows & Reservoir. Use a Flamethrower to burn away alien fungal growths hiding green access keys needed to unlock the Queen’s lair.',
+          'Use a Flamethrower or incendiary on the fungus-covered storage boxes outside the main arena gate to uncover 3 Green Access Keys and unlock the Tick Queen’s lair.',
       },
       {
         id: 's3',
-        title: 'Feed Autoclave fuel into the central pillars',
+        title: 'Kill Ticks for Autoclave Fuel & load the central column',
         detail:
-          'Coordinate with teammates (and friendly rival crews in Expedition) to deposit Autoclave fuel cells into the central pillars to expose damage phases.',
+          'The Queen starts immune inside her armor shell. Kill swarming small & armored Ticks for Autoclave Fuel drops and deposit them into the central column.',
       },
       {
         id: 's4',
-        title: 'Take cover inside side safety bunkers during flame sweeps',
+        title: 'Sprint into side safety bunkers for the fire wave, then burn DPS',
         detail:
-          'When the Tick Queen winds up her room-clearing fire attack, immediately sprint into the side safety bunkers until the sweep ends, then finish the burn and extract.',
-        warning: 'Staying outside the bunkers during the flame phase is an instant wipe.',
+          'Once fueled, an alert triggers a cave-wide fire sweep — immediately run into a side safety bunker and close the door! When flames clear, her shell cracks open for heavy weakpoint DPS. Repeat until dead.',
+        warning: 'Failing to close the safety bunker door before the fire wave is an instant wipe.',
       },
     ],
   },
   {
-    id: 'pb-op-no-alarm',
+    id: 'pb-op-pinwheel-lock',
     mapId: 'outpost',
-    title: 'Outpost Arms Depot — Zero-Alarm Hack Breach',
+    title: 'Outpost Pinwheel Command Wing — Dual Blue Panel Unlock',
     category: 'key-room',
-    mode: 'extraction',
+    mode: 'both',
     difficulty: 'HIGH',
-    estTime: '8 min',
+    estTime: '7 min',
     summary:
-      'Bypass Outpost Security Command turrets and crack the UESC Arms Depot without locking the bulkhead shutters or alerting the whole lobby.',
-    requiredGear: ['MIDA Hack Grenade (x2 recommended)', 'UESC Arms Depot Key'],
-    recommendedShells: ['thief', 'vandal', 'recon'],
+      'Exact locations of both hidden blue activation panels in Outpost’s Orange Wing and White Wing to unlock the sealed Pinwheel Command Wing boss & Red Master Clearance drops.',
+    requiredGear: [
+      'Green & Yellow Clearance Cards (for Pinwheel exterior doors)',
+      'MIDA Hack Grenade or Bishop Hack Kunai (for Flight Control turrets)',
+    ],
+    recommendedShells: ['thief', 'bishop', 'destroyer'],
     linkedRouteId: 'rt-op-armory',
-    linkedPinId: 'pin-op-flight-control',
-    patchTag: '1.3 SYMBIOSIS',
-    author: 'MIDA-RUNNER',
-    verifiedCount: 46,
+    linkedPinId: 'pin-op-pinwheel',
+    patchTag: '1.3.0 SYMBIOSIS',
+    author: 'VERIFIED // COMMUNITY',
+    verifiedCount: 64,
     outdatedCount: 0,
     steps: [
       {
         id: 's1',
-        title: 'Bounce a Hack Grenade into Security Command doorway',
+        title: 'Breach Pinwheel exterior with Green + Yellow Clearance Cards',
         detail:
-          'Bank it off the left doorframe so it detonates under both ceiling turrets without tripping the red laser curtain.',
-        warning: 'Shooting the turrets triggers the audible lockdown alarm instead of disabling it.',
+          'Yellow cards spawn in yellow deposit boxes / mini-bosses; Green cards drop from enemies or sit on tables. Use both on adjacent exterior doors to enter Pinwheel Base.',
       },
       {
         id: 's2',
-        title: 'Grab backup Arms Depot Key & Amygdala Drive from desk',
+        title: 'Trigger Panel #1 inside Orange Wing (upstairs corner)',
         detail:
-          'While turrets are offline for 18 seconds, check the commander’s safe and green desk drawer.',
+          'Inside Orange Wing, face the back-wall loot container, take a left into the side room, go upstairs, and activate the first blue panel mounted on the immediate corner wall.',
       },
       {
         id: 's3',
-        title: 'Unlock UESC Arms Depot & prioritize red lockers',
+        title: 'Trigger Panel #2 inside White Wing (ground-floor pillar)',
         detail:
-          'Three red-striped Arms Lockers inside hold Unstable Gunmetal, Paradox Circuits, and Maverick Revolver Schemas.',
+          'Cross to White Wing’s large two-story room on the ground floor. Enter the right-side room facing the red-barrier exit and activate the second blue panel mounted on the pillar.',
       },
       {
         id: 's4',
-        title: 'Extract Tarmac Hangar or drop to Reactor if contested',
+        title: 'Clear Command Wing & grab Red Master Clearance',
         detail:
-          'If another squad camps Tarmac catwalks, drop down into Reactor Sub-Level to loop around their flank.',
+          'The central blue Command Wing door unseals, opening a miniboss/boss fight and high-tier Arms Lockers. Bosses here can drop Red Master Clearance codes for locked Exfils.',
+        warning: 'In Outpost Expedition Run 3, expect heavy UESC waves — Ballistic Shotguns hit hard here.',
       },
     ],
   },
   {
     id: 'pb-ca-deep-vault',
     mapId: 'cryo-archive',
-    title: 'Cryo Archive Deep Vault Cipher Hold',
-    category: 'contract',
+    title: 'Cryo Archive Vaults 1–6 (Batteries, Coolant & Symbol Terminals)',
+    category: 'secret',
     mode: 'both',
     difficulty: 'EXTREME',
     estTime: '11 min',
     summary:
-      'Endgame blueprint for farming Synapse Cubes and Alien Alloy inside Cryo Archive’s Deep Vault Sector and surviving the 45-second lobby ping.',
-    requiredGear: ['Cryo Deep Vault Cipher', 'Superior Shields', 'Close-Quarters Weapon (V85 / Bishop)'],
+      'How to fill Cryo Coolant in Control, unlock Vaults 1–6, match the 3 symbol terminals, and bank gold AI Subroutine Tokens toward Vault 7 (The Compiler).',
+    requiredGear: [
+      'Security Clearance Level 3–4 (from security monitors / bosses)',
+      'Cryo Vault Key (e.g. Cryo Maintenance 01, Generator Room 02, Pump Station 03)',
+      'Loose Batteries + Empty Cryo Coolant Container (found around Preservation)',
+    ],
     recommendedShells: ['destroyer', 'bishop', 'triage'],
     linkedRouteId: 'rt-ca-vault',
     linkedPinId: 'pin-ca-panopticon',
-    patchTag: '1.3 SYMBIOSIS',
-    author: 'APEX-TRIO',
-    verifiedCount: 53,
+    patchTag: '1.3.0 SYMBIOSIS',
+    author: 'VERIFIED // IGN + MAPGENIE + COMMUNITY',
+    verifiedCount: 73,
     outdatedCount: 0,
     steps: [
       {
         id: 's1',
-        title: 'Sweep Data Stack Annex for Cipher & Drives first',
+        title: 'Raise Security Level & shoot green panels to pause frost hazards',
         detail:
-          'Even if you brought a Cipher, clear Data Stack Annex behind you so no squad pinches your back when the alarm goes off.',
+          'Interact with security monitors or clear bosses to reach Security Level 3–4. Shoot green wall panels whenever freezing hazards block corridors.',
       },
       {
         id: 's2',
-        title: 'Time the Cipher insert with a thermal vent purge',
+        title: 'Fill your Cryo Coolant under the bridge in Control',
         detail:
-          'The cryo vent cycle muffles footsteps for 8 seconds—insert right as it ends so you can hear approaching squads clearly during the hold.',
-        warning: '45-second sector ping reveals Deep Vault to the entire lobby.',
+          'Grab an Empty Cryo Coolant Container near Preservation. Head to Control, drop into the icy mist under the bridge, insert Batteries into the receptacle, and fill your coolant container.',
       },
       {
         id: 's3',
-        title: 'Anchor north corridor with Riot Barricade + Triage Beacon',
+        title: 'Open the outer vault & memorize the console symbol',
         detail:
-          'Force pushing teams through the narrow frost bridge where Destroyer and Bishop dominate CQC.',
+          'Use your Vault Key, Batteries, and Filled Coolant (check your key’s exact text) at the outer terminal. Inside near the stairs/main console, note the specific symbol shown on the screen.',
       },
       {
         id: 's4',
-        title: 'Sweep Alien Alloy & Synapse Cube → Sprint Main Lift',
+        title: 'Activate 3 matching symbol terminals & claim AI Subroutine Token',
         detail:
-          'Leave immediately through the SW blast corridor straight to Main Extraction Lift—do not greed Specimen Bay.',
+          'Locate and interact with 3 terminals displaying that exact symbol around the vault area to unlock the inner chamber for top salvage + a gold AI Subroutine Token (all 6 open Vault 7 — The Compiler).',
+        warning: 'Tight corridors around Panopticon and Revival Lift attract PvP squads; hold doors with Riot Barricade or Zenith Blade.',
+      },
+    ],
+  },
+  {
+    id: 'pb-dm-bioresearch-key',
+    mapId: 'dire-marsh',
+    title: 'Dire / Night Marsh: Bio-Research Key & Upper Complex (Run 3)',
+    category: 'key-room',
+    mode: 'both',
+    difficulty: 'HIGH',
+    estTime: '8 min',
+    summary:
+      'Best route for farming Unstable Gel & Neural Insulation in Bio-Research, plus UESC Cert Anomaly events and Night Marsh Expedition Run 3 Upper Complex prep.',
+    requiredGear: [
+      'Bio-Research Wing Keycard (for cold-storage room)',
+      'Smoke / Active Camo or Recon Echo Pulse for marsh fog',
+    ],
+    recommendedShells: ['assassin', 'recon', 'triage'],
+    linkedRouteId: 'rt-dm-biokey',
+    linkedPinId: 'pin-dm-bioresearch',
+    patchTag: '1.3.0 SYMBIOSIS',
+    author: 'VERIFIED // COMMUNITY',
+    verifiedCount: 61,
+    outdatedCount: 0,
+    steps: [
+      {
+        id: 's1',
+        title: 'Loot Bio-Research cold storage for Unstable Gel & Insulation',
+        detail:
+          'Swipe into northeast Bio-Research from the Greenhouse side and close the airlock behind you so you hear any approaching Runners. Sweep blue stasis shelves first.',
+      },
+      {
+        id: 's2',
+        title: 'Hunt UESC Certs → Network Towers for Anomaly Events',
+        detail:
+          'When running Dire Marsh contracts, kill UESC squads for UESC Certs and bring them to Network Towers to pinpoint Anomalies and escort back toward Complex.',
+      },
+      {
+        id: 's3',
+        title: 'Night Marsh Run 3: Sync terminal overrides in Upper Complex',
+        detail:
+          'On Expedition Run 3, stack Reconstructive Rounds & Light-Arms Recovery in Runs 1–2 before entering the restricted Upper Complex sectors, coordinating terminal overrides against elite UESC waves.',
+      },
+      {
+        id: 's4',
+        title: 'Sweep East Gate Exfil with Echo Pulse before stepping on pad',
+        detail:
+          'Low marsh fog hides campers on elevated walkways around East Gate and AI Uplink — scan first or drop smoke before calling extract.',
+      },
+    ],
+  },
+  {
+    id: 'pb-perim-diode-loop',
+    mapId: 'perimeter',
+    title: 'Perimeter Reborn — Zero-Risk Rook 4×2 Safe Pocket Salvage Loop',
+    category: 'route-guide',
+    mode: 'extraction',
+    difficulty: 'LOW',
+    estTime: '6 min',
+    summary:
+      'Low-stress solo salvage run using Rook’s 1.3.0 Backup Drive and 4×2 Safe Pocket (upgradeable to 4×4) to farm Unstable Diodes, Biomass, and Data Cards safely.',
+    requiredGear: [
+      'Rook Shell (zero Vault buy-in)',
+      'Enhanced Patch Kits (stack to 6 in 1.3.0)',
+    ],
+    recommendedShells: ['rook', 'thief', 'vandal'],
+    linkedRouteId: 'rt-perim-diode',
+    linkedPinId: 'pin-perim-station',
+    patchTag: '1.3.0 SYMBIOSIS',
+    author: 'SHELLOS-INTEL',
+    verifiedCount: 58,
+    outdatedCount: 0,
+    steps: [
+      {
+        id: 's1',
+        title: 'Start southwest at Overflow for safe Biomass & Data Cards',
+        detail:
+          'Drop as Rook and sweep Overflow bio-pods and office desks first to build early credit value while heavier crews fight near North Relay.',
+      },
+      {
+        id: 's2',
+        title: 'Rotate quietly through Ravine & Tunnels into Station',
+        detail:
+          'Avoid cutting across open Data Wall sightlines if North Relay’s alarm is ringing. Use the yellow-marked Tunnels straight up into Station.',
+      },
+      {
+        id: 's3',
+        title: 'Tuck Unstable Diodes & Keys into Rook’s 4×2 Safe Pocket',
+        detail:
+          'Everything inside Rook’s 1.3.0 Safe Pocket extracts even if you get eliminated — prioritize Unstable Diodes, keys, or Predictive Frameworks inside it.',
+      },
+      {
+        id: 's4',
+        title: 'Extract East Wall Exfil behind cover',
+        detail:
+          'Head east from Station to East Wall Exfil and hold cover along the barrier wall while the extract charges.',
       },
     ],
   },
