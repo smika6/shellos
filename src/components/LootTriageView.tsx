@@ -83,30 +83,27 @@ export function LootTriageView({
   }, [items, triageMap]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Header + Summary Counters */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border border-[#252A36] bg-[#0D1015] p-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 rounded-xl border border-white/[0.07] bg-[#12151C] p-5">
         <div>
-          <span className="font-mono-tech text-[10px] font-bold tracking-widest text-[#C4FF00]">
-            LIVE STASH & SALVAGE INTELLIGENCE
-          </span>
-          <h1 className="font-display text-2xl font-bold tracking-wide text-white">
-            LOOT TRIAGE // KEEP OR LIQUIDATE
+          <h1 className="text-xl font-semibold text-white">
+            Loot Triage
           </h1>
-          <p className="mt-0.5 text-xs text-slate-400">
-            Verdicts recalculate live as you update Stash counts, complete Faction Upgrades, or sync Squad Briefs.
+          <p className="mt-0.5 text-sm text-zinc-400">
+            Instant keep-or-sell verdicts synced with your pinned upgrades and squad.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {(
             [
-              ['ALL', `ALL (${items.length})`, '#E6E9EF'],
-              ['CRITICAL_KEEP', `KEEP (${counts.CRITICAL_KEEP})`, '#C4FF00'],
-              ['SQUAD_NEED', `SQUAD (${counts.SQUAD_NEED})`, '#00F0FF'],
-              ['FUTURE_UPGRADE', `HOLD LATER (${counts.FUTURE_UPGRADE})`, '#FACC15'],
-              ['BARTER_HOLD', `BARTER (${counts.BARTER_HOLD})`, '#C084FC'],
-              ['SAFE_SELL', `SELL (${counts.SAFE_SELL})`, '#94A3B8'],
+              ['ALL', `All (${items.length})`, '#E4E7EE'],
+              ['CRITICAL_KEEP', `Keep (${counts.CRITICAL_KEEP})`, '#C4FF00'],
+              ['SQUAD_NEED', `Squad (${counts.SQUAD_NEED})`, '#38BDF8'],
+              ['FUTURE_UPGRADE', `Later (${counts.FUTURE_UPGRADE})`, '#FACC15'],
+              ['BARTER_HOLD', `Barter (${counts.BARTER_HOLD})`, '#C084FC'],
+              ['SAFE_SELL', `Sell (${counts.SAFE_SELL})`, '#94A3B8'],
             ] as const
           ).map(([key, label, color]) => {
             const active = statusFilter === key;
@@ -115,10 +112,10 @@ export function LootTriageView({
                 key={key}
                 type="button"
                 onClick={() => setStatusFilter(key)}
-                className={`border px-2.5 py-1.5 font-mono-tech text-[11px] font-bold tracking-wider transition cursor-pointer ${
+                className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
                   active
-                    ? 'bg-[#181D27] text-white'
-                    : 'border-[#262C3A] bg-[#090B0E] text-slate-400 hover:text-white'
+                    ? 'bg-white/[0.08] text-white'
+                    : 'border-white/[0.07] bg-[#0B0D11] text-zinc-400 hover:text-white'
                 }`}
                 style={active ? { borderColor: color, color } : undefined}
               >
@@ -130,15 +127,15 @@ export function LootTriageView({
       </div>
 
       {/* Filter Bar */}
-      <div className="flex flex-wrap items-center gap-2 border border-[#222631] bg-[#0B0D11] p-3">
-        <div className="flex flex-1 min-w-[220px] items-center gap-2 border border-[#2A303E] bg-[#07080A] px-3 py-1.5">
-          <Search className="h-4 w-4 text-slate-500" />
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/[0.07] bg-[#12151C] p-3">
+        <div className="flex flex-1 min-w-[220px] items-center gap-2 rounded-lg border border-white/[0.08] bg-[#0B0D11] px-3 py-2">
+          <Search className="h-4 w-4 text-zinc-500" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filter by item name, container, upgrade..."
-            className="w-full bg-transparent font-mono-tech text-xs text-white placeholder-slate-500 outline-none"
+            placeholder="Filter by item name, container, or upgrade…"
+            className="w-full bg-transparent text-xs text-white placeholder-zinc-500 outline-none"
           />
         </div>
 
@@ -146,12 +143,12 @@ export function LootTriageView({
           aria-label="Filter by Zone"
           value={mapFilter}
           onChange={(e) => setMapFilter(e.target.value as MapId | 'ALL')}
-          className="border border-[#2A303E] bg-[#07080A] px-3 py-1.5 font-mono-tech text-xs text-slate-200 outline-none cursor-pointer"
+          className="rounded-lg border border-white/[0.08] bg-[#0B0D11] px-3 py-2 text-xs text-zinc-200 outline-none cursor-pointer"
         >
-          <option value="ALL">ALL ZONES</option>
+          <option value="ALL">All Zones</option>
           {(Object.keys(MAP_LABELS) as MapId[]).map((id) => (
             <option key={id} value={id}>
-              {MAP_LABELS[id].toUpperCase()}
+              {MAP_LABELS[id]}
             </option>
           ))}
         </select>
@@ -163,27 +160,27 @@ export function LootTriageView({
               prev === state.activeMap ? 'ALL' : state.activeMap
             )
           }
-          className={`border px-2.5 py-1.5 font-mono-tech text-[11px] font-semibold transition cursor-pointer ${
+          className={`rounded-lg border px-3 py-2 text-xs font-medium transition cursor-pointer ${
             mapFilter === state.activeMap
-              ? 'border-[#C4FF00] bg-[#C4FF00]/15 text-[#C4FF00]'
-              : 'border-[#2A303E] bg-[#07080A] text-slate-400 hover:text-white'
+              ? 'border-[#C4FF00]/60 bg-[#C4FF00]/15 text-[#C4FF00]'
+              : 'border-white/[0.08] bg-[#0B0D11] text-zinc-400 hover:text-white'
           }`}
         >
-          ACTIVE ZONE ONLY ({MAP_LABELS[state.activeMap].toUpperCase()})
+          {MAP_LABELS[state.activeMap]} Only
         </button>
 
         <select
           aria-label="Filter by Category"
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value as ItemCategory | 'ALL')}
-          className="border border-[#2A303E] bg-[#07080A] px-3 py-1.5 font-mono-tech text-xs text-slate-200 outline-none cursor-pointer"
+          className="rounded-lg border border-white/[0.08] bg-[#0B0D11] px-3 py-2 text-xs text-zinc-200 outline-none cursor-pointer"
         >
-          <option value="ALL">ALL CATEGORIES</option>
-          <option value="salvage">SALVAGE</option>
-          <option value="key">KEYS</option>
-          <option value="valuable">VALUABLES</option>
-          <option value="schema">SCHEMAS</option>
-          <option value="consumable">CONSUMABLES</option>
+          <option value="ALL">All Categories</option>
+          <option value="salvage">Salvage</option>
+          <option value="key">Keys</option>
+          <option value="valuable">Valuables</option>
+          <option value="schema">Schemas</option>
+          <option value="consumable">Consumables</option>
         </select>
       </div>
 

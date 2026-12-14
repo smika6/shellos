@@ -305,7 +305,30 @@ export function CommunityHubView({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
+      {/* Compact 1.3.0 Symbiosis Live Patch Digest */}
+      <section className="rounded-xl border border-white/[0.07] bg-[#12151C] px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-[#C4FF00]">
+            Update 1.3.0 “Symbiosis” Live Reference (Dec 8, 2026)
+          </span>
+          <span className="text-xs text-zinc-400">
+            Expedition PvE · Deathmatch Beta (3v3) · Limbo Social Hub
+          </span>
+        </div>
+        <div className="mt-2.5 grid grid-cols-1 gap-2.5 text-xs text-zinc-300 sm:grid-cols-3">
+          <div className="rounded-lg bg-white/[0.03] px-3 py-2">
+            <strong className="text-white">“Go Fast” Overhaul:</strong> +20% heat capacity, -25% sprint heat, 1.0s heat regen delay, uphill penalty 70%→40%, shields auto-regen up to next pip.
+          </div>
+          <div className="rounded-lg bg-white/[0.03] px-3 py-2">
+            <strong className="text-white">Sandbox & Loot:</strong> 41 Unique Weapons, Enhanced Patch Kits stack to 6 (up from 3), Rook 4×2→4×4 Safe Pocket + Backup Drive.
+          </div>
+          <div className="rounded-lg bg-white/[0.03] px-3 py-2">
+            <strong className="text-white">Run 3 Challenges:</strong> Perimeter Reborn (Tick Queen Burrows), Night Marsh (Upper Complex), Outpost (Hardened Pinwheel).
+          </div>
+        </div>
+      </section>
+
       {/* Top Community Hub Banner */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         {/* Cloud Sync & Discord Auth Card */}
